@@ -8,7 +8,7 @@ category = "feature-development"
 repo = "demo/toolkit"
 repo_url = "C:\\Users\\bitd\\Downloads\\coding-task-factory\\runs\\demo\\fixture_repo"
 base_ref = "main"
-base_commit = "be8b6ecfe580f024632f73bd3b94faee7a3440a1"
+base_commit = "3153dbb695775ac110c37ce5d367e02ba57559cf"
 license = "MIT"
 language = "python"
 test_runner = "pytest"
@@ -26,7 +26,7 @@ timeout_sec = 900.0
 environment_mode = "separate"
 
 [[verifier.collect]]
-command = "mkdir -p /logs/artifacts && cd /app && git add -A && git diff --cached --binary be8b6ecfe580f024632f73bd3b94faee7a3440a1 > /logs/artifacts/agent.patch || : > /logs/artifacts/agent.patch"
+command = "mkdir -p /logs/artifacts && cd /app && git add -A && git diff --cached --binary 3153dbb695775ac110c37ce5d367e02ba57559cf > /logs/artifacts/agent.patch || : > /logs/artifacts/agent.patch"
 timeout_sec = 120.0
 
 [verifier.env]

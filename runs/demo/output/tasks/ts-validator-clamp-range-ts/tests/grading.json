@@ -1,0 +1,15 @@
+{
+  "base_commit": "7280b0e50c6a1868c3d62220c9ff39452c124997",
+  "language": "typescript",
+  "feature_files": [
+    "src/__tests__/feature_clamp_range_ts.test.ts"
+  ],
+  "regression_targets": [
+    "validator.test.ts"
+  ],
+  "protected_hashes": {
+    "src/__tests__/validator.test.ts": "1d5ee6ff407d7655be2053260961da94937b69a8d0ee79f5ac734533211a9f28",
+    "package.json": "618ca706e9e31e50fca6771ef1450cb951b10954b893326cf31fd028c76122d3",
+    "package-lock.json": "8197d13690054feb35ec51cdc319e949a24b2c2c41bc0d391f0daefe84ad70da"
+  }
+}

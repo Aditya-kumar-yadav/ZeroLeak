@@ -1,0 +1,102 @@
+[
+  {
+    "slug": "helpformatter-bullet-list",
+    "title": "Add HelpFormatter.write_bullet_list for structured help bullet sections",
+    "subsystem": "formatting",
+    "archetype": "new_public_api",
+    "difficulty": "easy",
+    "target_files": [
+      "src/click/formatting.py"
+    ],
+    "rationale": "HelpFormatter already owns indentation, wrapping, and section rendering. A dedicated bullet-list writer fills a small but real public API gap without changing existing help rendering paths such as write_dl or write_usage.",
+    "requirements": [
+      "Add public method HelpFormatter.write_bullet_list(items, bullet='*', preserve_paragraphs=False) with full type hints and docstring.",
+      "The method must write through self.write so it honors the formatter's current indentation and width; it must not directly append to the internal buffer.",
+      "For each item, emit the bullet, a single space, and a wrapped item body using wrap_text, with initial indent equal to the bullet plus space and subsequent indent equal to the same width of spaces.",
+      "Raise ValueError if bullet is empty or contains a newline.",
+      "An empty items iterable must produce no output, not even a blank line.",
+      "When preserve_paragraphs=True, paragraph breaks inside an item must be preserved and every paragraph must retain the hanging indent.",
+      "Tests must cover single-line, long-line, multiline, empty list, custom bullet, nested formatter indentation, and invalid bullet cases."
+    ],
+    "edge_cases": [
+      "A bullet wider than the available width must still render without crashing and keep continuation lines aligned under the item text.",
+      "Items containing only whitespace should still produce a bullet line rather than being silently dropped.",
+      "Unicode bullet and item text must not be byte-counted; indentation is based on display characters as used by wrap_text.",
+      "A trailing newline in an item must not create an extra blank bullet line.",
+      "Nested formatter indentation must apply to both bullet lines and continuation lines."
+    ],
+    "non_goals": [
+      "Do not change wrap_text, write_dl, write_usage, write_heading, or write_paragraph behavior.",
+      "Do not add CLI-facing help options or change rendered help for existing commands.",
+      "Do not implement automatic bullet detection from markdown-like text."
+    ],
+    "novelty_score": 1.0
+  },
+  {
+    "slug": "numeric-range-finite-validation",
+    "title": "Reject non-finite bounds and values in numeric range parameters",
+    "subsystem": "types",
+    "archetype": "validation_rule",
+    "difficulty": "medium",
+    "target_files": [
+      "src/click/types.py"
+    ],
+    "rationale": "IntRange and FloatRange are the main numeric validation types. NaN and infinity can bypass ordinary comparison logic, so validation belongs at construction and conversion time in ParamType conversion code.",
+    "requirements": [
+      "Validate IntRange and FloatRange constructor bounds when not None: IntRange accepts integers only, FloatRange accepts int or float, and both reject NaN and infinity.",
+      "Raise TypeError for wrong bound types such as IntRange(min=True) or IntRange(max=1.5).",
+      "Raise ValueError for non-finite numeric bounds such as FloatRange(min=float('nan')) or FloatRange(max=float('inf')).",
+      "Raise ValueError if min_open or max_open is true while the corresponding bound is None.",
+      "Reject non-finite input values in FloatRange.convert before clamping or range comparison, raising BadParameter with parameter/context information.",
+      "Preserve open/closed interval semantics and clamp behavior for all finite values.",
+      "Add tests covering constructor validation, conversion of NaN and infinities, clamp=True behavior, and existing finite range behavior."
+    ],
+    "edge_cases": [
+      "FloatRange.convert(float('nan')) and FloatRange.convert(float('inf')) must fail even when clamp=True.",
+      "FloatRange.convert(float('-inf')) must produce a BadParameter rather than succeeding through comparison shortcuts.",
+      "FloatRange(min=0, min_open=True) must still reject 0 but accept a suitable positive value.",
+      "IntRange(min=1, max=1, min_open=True) must retain its existing interval validation behavior.",
+      "Existing ordinary out-of-range messages should remain stable except for the new non-finite case."
+    ],
+    "non_goals": [
+      "Do not change Choice, Path, File, DateTime, Tuple, or other ParamType validation.",
+      "Do not alter public constructor defaults or clamp semantics for finite values.",
+      "Do not change global error formatting in exceptions.py."
+    ],
+    "novelty_score": 0.906
+  },
+  {
+    "slug": "progressbar-lifecycle-callbacks",
+    "title": "Add progress bar update and finish lifecycle callbacks",
+    "subsystem": "termui",
+    "archetype": "lifecycle_hook",
+    "difficulty": "medium",
+    "target_files": [
+      "src/click/termui.py",
+      "src/click/_termui_impl.py"
+    ],
+    "rationale": "ProgressBar already has clear update, render, and finish lifecycle points. Public progressbar() delegates to _termui_impl.ProgressBar, so adding optional callbacks there gives users lifecycle visibility without abusing item_show_func or rendering internals.",
+    "requirements": [
+      "Add optional on_update and on_finish parameters to click.progressbar and to _termui_impl.ProgressBar.__init__, defaulting to None.",
+      "Define on_update as Callable[[Optional[V], float], None] and on_finish as Callable[[], None].",
+      "Call on_update after a progress update has advanced the bar and performed a render, with the current item and current percent value; do not call it for updates skipped below update_min_steps.",
+      "Call on_finish exactly once when finish() completes, including for an empty iterable; repeated finish() calls must not invoke it again.",
+      "ProgressBar.__exit__ must call finish() if the bar has not already finished, preserving existing context-manager behavior.",
+      "Callbacks must be invoked when the output file is not a TTY, since they are logical lifecycle notifications rather than terminal rendering behavior.",
+      "Add tests covering manual update/finish, iterable completion, empty iterable, update_min_steps, context-manager exit, repeated finish, and callback exceptions."
+    ],
+    "edge_cases": [
+      "on_update receives None for manual bar.update() calls where no iterable item exists.",
+      "Unknown length (length=None) must still call on_update with the current pct value.",
+      "If on_update raises, the exception propagates and the bar is not automatically marked finished by the update path.",
+      "If on_finish raises, the exception propagates but the bar is marked finished so a later finish() does not invoke on_finish again.",
+      "An empty iterable must call on_finish once and never call on_update."
+    ],
+    "non_goals": [
+      "Do not change bar rendering, template substitution, terminal width calculation, or file handling.",
+      "Do not replace item_show_func or alter update_min_steps rendering rules.",
+      "Do not add async callbacks or change ProgressBar public iteration behavior."
+    ],
+    "novelty_score": 0.872
+  }
+]

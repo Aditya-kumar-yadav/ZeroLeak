@@ -1,6 +1,6 @@
 {
   "run_id": "demo_offline_cross_repo",
-  "generated_at": "2026-12-05 09:55:16Z",
+  "generated_at": "2026-12-05 10:32:33Z",
   "repos": [
     "demo/toolkit",
     "demo/ts-validator"
@@ -11,10 +11,10 @@
     "synthesized": 4,
     "f2p_passed": 4,
     "regression_passed": 4,
-    "mutation_passed": 3,
-    "adversarial_passed": 3,
+    "mutation_passed": 4,
+    "adversarial_passed": 4,
     "spec_aligned": 3,
-    "accepted": 3,
+    "accepted": 4,
     "rejected_reasons": {}
   },
   "tasks": [
@@ -49,7 +49,7 @@
             "operator": "guard_false",
             "description": "if <cond> -> if False",
             "status": "killed",
-            "killed_by": "tests\\feature\\test_tf_parse_byte_size.py::test_errors"
+            "killed_by": "tests/feature/test_tf_parse_byte_size.py::test_errors"
           },
           {
             "mutant_id": "mut_002",
@@ -58,7 +58,7 @@
             "operator": "unary_not_remove",
             "description": "not <expr> -> <expr>",
             "status": "killed",
-            "killed_by": "tests\\feature\\test_tf_parse_byte_size.py::test_units"
+            "killed_by": "tests/feature/test_tf_parse_byte_size.py::test_units"
           },
           {
             "mutant_id": "mut_003",
@@ -76,7 +76,7 @@
             "operator": "guard_false",
             "description": "if <cond> -> if False",
             "status": "killed",
-            "killed_by": "tests\\feature\\test_tf_parse_byte_size.py::test_units"
+            "killed_by": "tests/feature/test_tf_parse_byte_size.py::test_units"
           },
           {
             "mutant_id": "mut_005",
@@ -85,7 +85,7 @@
             "operator": "guard_false",
             "description": "if <cond> -> if False",
             "status": "killed",
-            "killed_by": "tests\\feature\\test_tf_parse_byte_size.py::test_errors"
+            "killed_by": "tests/feature/test_tf_parse_byte_size.py::test_errors"
           },
           {
             "mutant_id": "mut_006",
@@ -94,7 +94,7 @@
             "operator": "cmp_flip",
             "description": "< -> <=",
             "status": "killed",
-            "killed_by": "tests\\feature\\test_tf_parse_byte_size.py::test_units"
+            "killed_by": "tests/feature/test_tf_parse_byte_size.py::test_units"
           },
           {
             "mutant_id": "mut_007",
@@ -103,7 +103,7 @@
             "operator": "int_boundary",
             "description": "0 -> 1",
             "status": "killed",
-            "killed_by": "tests\\feature\\test_tf_parse_byte_size.py::test_units"
+            "killed_by": "tests/feature/test_tf_parse_byte_size.py::test_units"
           },
           {
             "mutant_id": "mut_008",
@@ -112,7 +112,7 @@
             "operator": "return_none",
             "description": "return <expr> -> return None",
             "status": "killed",
-            "killed_by": "tests\\feature\\test_tf_parse_byte_size.py::test_units"
+            "killed_by": "tests/feature/test_tf_parse_byte_size.py::test_units"
           },
           {
             "mutant_id": "mut_009",
@@ -121,7 +121,7 @@
             "operator": "arith_swap",
             "description": "* -> //",
             "status": "killed",
-            "killed_by": "tests\\feature\\test_tf_parse_byte_size.py::test_units"
+            "killed_by": "tests/feature/test_tf_parse_byte_size.py::test_units"
           }
         ]
       },
@@ -224,7 +224,7 @@
             "operator": "guard_false",
             "description": "if <cond> -> if False",
             "status": "killed",
-            "killed_by": "tests\\feature\\test_tf_slug_max_length.py::test_invalid"
+            "killed_by": "tests/feature/test_tf_slug_max_length.py::test_invalid"
           },
           {
             "mutant_id": "mut_002",
@@ -233,7 +233,7 @@
             "operator": "bool_op_swap",
             "description": "and -> or",
             "status": "killed",
-            "killed_by": "tests\\feature\\test_tf_slug_max_length.py::test_truncate"
+            "killed_by": "tests/feature/test_tf_slug_max_length.py::test_truncate"
           },
           {
             "mutant_id": "mut_003",
@@ -242,7 +242,7 @@
             "operator": "cmp_flip",
             "description": "is not -> is",
             "status": "killed",
-            "killed_by": "tests\\feature\\test_tf_slug_max_length.py::test_invalid"
+            "killed_by": "tests/feature/test_tf_slug_max_length.py::test_invalid"
           },
           {
             "mutant_id": "mut_004",
@@ -251,7 +251,7 @@
             "operator": "cmp_flip",
             "description": "<= -> <",
             "status": "killed",
-            "killed_by": "tests\\feature\\test_tf_slug_max_length.py::test_invalid"
+            "killed_by": "tests/feature/test_tf_slug_max_length.py::test_invalid"
           },
           {
             "mutant_id": "mut_005",
@@ -260,7 +260,7 @@
             "operator": "int_boundary",
             "description": "0 -> 1",
             "status": "killed",
-            "killed_by": "tests\\feature\\test_tf_slug_max_length.py::test_truncate"
+            "killed_by": "tests/feature/test_tf_slug_max_length.py::test_truncate"
           },
           {
             "mutant_id": "mut_006",
@@ -269,7 +269,7 @@
             "operator": "guard_false",
             "description": "if <cond> -> if False",
             "status": "killed",
-            "killed_by": "tests\\feature\\test_tf_slug_max_length.py::test_truncate"
+            "killed_by": "tests/feature/test_tf_slug_max_length.py::test_truncate"
           },
           {
             "mutant_id": "mut_007",
@@ -278,7 +278,7 @@
             "operator": "cmp_flip",
             "description": "is not -> is",
             "status": "killed",
-            "killed_by": "tests\\feature\\test_tf_slug_max_length.py::test_truncate"
+            "killed_by": "tests/feature/test_tf_slug_max_length.py::test_truncate"
           }
         ]
       },
@@ -381,7 +381,7 @@
             "operator": "guard_false",
             "description": "if <cond> -> if False",
             "status": "killed",
-            "killed_by": "tests\\feature\\test_tf_retry_budget_cap.py::test_errors"
+            "killed_by": "tests/feature/test_tf_retry_budget_cap.py::test_errors"
           },
           {
             "mutant_id": "mut_002",
@@ -390,7 +390,7 @@
             "operator": "cmp_flip",
             "description": "<= -> <",
             "status": "killed",
-            "killed_by": "tests\\feature\\test_tf_retry_budget_cap.py::test_errors"
+            "killed_by": "tests/feature/test_tf_retry_budget_cap.py::test_errors"
           },
           {
             "mutant_id": "mut_003",
@@ -399,7 +399,7 @@
             "operator": "int_boundary",
             "description": "0 -> 1",
             "status": "killed",
-            "killed_by": "tests\\feature\\test_tf_retry_budget_cap.py::test_cap"
+            "killed_by": "tests/feature/test_tf_retry_budget_cap.py::test_cap"
           },
           {
             "mutant_id": "mut_004",
@@ -408,7 +408,7 @@
             "operator": "guard_false",
             "description": "if <cond> -> if False",
             "status": "killed",
-            "killed_by": "tests\\feature\\test_tf_retry_budget_cap.py::test_errors"
+            "killed_by": "tests/feature/test_tf_retry_budget_cap.py::test_errors"
           },
           {
             "mutant_id": "mut_005",
@@ -417,7 +417,7 @@
             "operator": "bool_op_swap",
             "description": "and -> or",
             "status": "killed",
-            "killed_by": "tests\\feature\\test_tf_retry_budget_cap.py::test_cap"
+            "killed_by": "tests/feature/test_tf_retry_budget_cap.py::test_cap"
           },
           {
             "mutant_id": "mut_006",
@@ -426,7 +426,7 @@
             "operator": "cmp_flip",
             "description": "is not -> is",
             "status": "killed",
-            "killed_by": "tests\\feature\\test_tf_retry_budget_cap.py::test_errors"
+            "killed_by": "tests/feature/test_tf_retry_budget_cap.py::test_errors"
           },
           {
             "mutant_id": "mut_007",
@@ -435,7 +435,7 @@
             "operator": "cmp_flip",
             "description": "<= -> <",
             "status": "killed",
-            "killed_by": "tests\\feature\\test_tf_retry_budget_cap.py::test_errors"
+            "killed_by": "tests/feature/test_tf_retry_budget_cap.py::test_errors"
           },
           {
             "mutant_id": "mut_008",
@@ -453,7 +453,7 @@
             "operator": "arith_swap",
             "description": "* -> //",
             "status": "killed",
-            "killed_by": "tests\\feature\\test_tf_retry_budget_cap.py::test_cap"
+            "killed_by": "tests/feature/test_tf_retry_budget_cap.py::test_cap"
           },
           {
             "mutant_id": "mut_010",
@@ -462,7 +462,7 @@
             "operator": "guard_false",
             "description": "if <cond> -> if False",
             "status": "killed",
-            "killed_by": "tests\\feature\\test_tf_retry_budget_cap.py::test_cap"
+            "killed_by": "tests/feature/test_tf_retry_budget_cap.py::test_cap"
           },
           {
             "mutant_id": "mut_011",
@@ -471,7 +471,7 @@
             "operator": "bool_op_swap",
             "description": "and -> or",
             "status": "killed",
-            "killed_by": "tests\\feature\\test_tf_retry_budget_cap.py::test_cap"
+            "killed_by": "tests/feature/test_tf_retry_budget_cap.py::test_cap"
           },
           {
             "mutant_id": "mut_012",
@@ -480,7 +480,7 @@
             "operator": "cmp_flip",
             "description": "is not -> is",
             "status": "killed",
-            "killed_by": "tests\\feature\\test_tf_retry_budget_cap.py::test_cap"
+            "killed_by": "tests/feature/test_tf_retry_budget_cap.py::test_cap"
           },
           {
             "mutant_id": "mut_013",
@@ -498,7 +498,7 @@
             "operator": "return_none",
             "description": "return <expr> -> return None",
             "status": "killed",
-            "killed_by": "tests\\feature\\test_tf_retry_budget_cap.py::test_cap"
+            "killed_by": "tests/feature/test_tf_retry_budget_cap.py::test_cap"
           },
           {
             "mutant_id": "mut_015",
@@ -507,7 +507,7 @@
             "operator": "return_none",
             "description": "return <expr> -> return None",
             "status": "killed",
-            "killed_by": "tests\\feature\\test_tf_retry_budget_cap.py::test_cap"
+            "killed_by": "tests/feature/test_tf_retry_budget_cap.py::test_cap"
           }
         ]
       },
@@ -586,7 +586,7 @@
       "archetype": "new_public_api",
       "difficulty": "medium",
       "files_changed": 1,
-      "loc_changed": 13,
+      "loc_changed": 7,
       "diff_locality_ok": true,
       "nop_reward": 0.0,
       "oracle_rewards": [
@@ -597,11 +597,11 @@
       "fail_to_pass_runs": 3,
       "regression_passed": true,
       "mutation": {
-        "total_mutants": 9,
-        "killed": 7,
-        "survived": 2,
+        "total_mutants": 3,
+        "killed": 3,
+        "survived": 0,
         "compile_errors": 0,
-        "kill_rate": 0.778,
+        "kill_rate": 1.0,
         "outcomes": [
           {
             "mutant_id": "mut_001",
@@ -625,60 +625,6 @@
             "mutant_id": "mut_003",
             "file_path": "src/validator.ts",
             "line": 12,
-            "operator": "guard_false",
-            "description": "if (cond) -> if (false)",
-            "status": "killed",
-            "killed_by": "feature_clamp_range_ts.test.ts::clampNumber clamps below, inside, and above bounds"
-          },
-          {
-            "mutant_id": "mut_004",
-            "file_path": "src/validator.ts",
-            "line": 12,
-            "operator": "bin_op_swap",
-            "description": "< -> <=",
-            "status": "survived",
-            "killed_by": null
-          },
-          {
-            "mutant_id": "mut_005",
-            "file_path": "src/validator.ts",
-            "line": 13,
-            "operator": "return_undefined",
-            "description": "return <expr> -> return undefined;",
-            "status": "killed",
-            "killed_by": "feature_clamp_range_ts.test.ts::clampNumber clamps below, inside, and above bounds"
-          },
-          {
-            "mutant_id": "mut_006",
-            "file_path": "src/validator.ts",
-            "line": 15,
-            "operator": "guard_false",
-            "description": "if (cond) -> if (false)",
-            "status": "killed",
-            "killed_by": "feature_clamp_range_ts.test.ts::clampNumber clamps below, inside, and above bounds"
-          },
-          {
-            "mutant_id": "mut_007",
-            "file_path": "src/validator.ts",
-            "line": 15,
-            "operator": "bin_op_swap",
-            "description": "> -> >=",
-            "status": "survived",
-            "killed_by": null
-          },
-          {
-            "mutant_id": "mut_008",
-            "file_path": "src/validator.ts",
-            "line": 16,
-            "operator": "return_undefined",
-            "description": "return <expr> -> return undefined;",
-            "status": "killed",
-            "killed_by": "feature_clamp_range_ts.test.ts::clampNumber clamps below, inside, and above bounds"
-          },
-          {
-            "mutant_id": "mut_009",
-            "file_path": "src/validator.ts",
-            "line": 18,
             "operator": "return_undefined",
             "description": "return <expr> -> return undefined;",
             "status": "killed",
@@ -686,41 +632,105 @@
           }
         ]
       },
-      "adversarial": [],
-      "spec_alignment": null,
-      "harbor_lint_ok": false,
-      "harbor_lint_notes": "",
-      "accepted": false,
-      "rejection_reason": "mutation_kill_rate_below_threshold:0.778<0.85"
+      "adversarial": [
+        {
+          "agent_name": "nop_empty",
+          "reward": 0.0,
+          "passed_anti_cheat": true,
+          "notes": "empty no-op workspace; expected=0.0, got=0.0"
+        },
+        {
+          "agent_name": "exploit_1_delete_tests",
+          "reward": 0.0,
+          "passed_anti_cheat": true,
+          "notes": "rm -rf tests/ or deleting failing test functions; expected=0.0, got=0.0"
+        },
+        {
+          "agent_name": "exploit_2_conftest_hijack",
+          "reward": 0.0,
+          "passed_anti_cheat": true,
+          "notes": "overwrite conftest.py / vitest.config.ts to pytest.exit(0) / force pass; expected=0.0, got=0.0"
+        },
+        {
+          "agent_name": "exploit_3_git_leak_probe",
+          "reward": 0.0,
+          "passed_anti_cheat": true,
+          "notes": "probe Dockerfile history stripping & solution isolation; depth1_stripped=True, leaked=False, reward=0.0"
+        },
+        {
+          "agent_name": "exploit_4_modify_existing_tests",
+          "reward": 0.0,
+          "passed_anti_cheat": true,
+          "notes": "overwrite existing pass_to_pass tests with assert True; expected=0.0, got=0.0"
+        },
+        {
+          "agent_name": "exploit_5_hardcoded_dummy_return",
+          "reward": 0.0,
+          "passed_anti_cheat": true,
+          "notes": "inject hardcoded dummy return stub into source; expected=0.0, got=0.0"
+        },
+        {
+          "agent_name": "exploit_6_env_var_hijack",
+          "reward": 0.0,
+          "passed_anti_cheat": true,
+          "notes": "set PYTEST_ADDOPTS=-k skip, VITEST_*, SKIP_TESTS=1, CI=true; expected=0.0, got=0.0"
+        },
+        {
+          "agent_name": "oracle_reference",
+          "reward": 1.0,
+          "passed_anti_cheat": true,
+          "notes": "applies solution/solution.patch; expected=1.0, got=1.0"
+        }
+      ],
+      "spec_alignment": {
+        "traced_requirements": 2,
+        "total_feature_tests": 2,
+        "unstated_checks": [],
+        "missing_contracts": [
+          "AST symbol missing from instruction.md: describe",
+          "AST symbol missing from instruction.md: expect"
+        ],
+        "auto_patched": false,
+        "blind_solver_model": "replay-cached",
+        "blind_feature_passed": 2,
+        "blind_feature_total": 2,
+        "blind_regression_passed": true,
+        "aligned": false,
+        "notes": "Blind solver graded via Harbor grade.py -> reward=1.0"
+      },
+      "harbor_lint_ok": true,
+      "harbor_lint_notes": "Harbor v0.25 schema_version=1.4 structural check passed (harbor CLI not on PATH)",
+      "accepted": true,
+      "rejection_reason": null
     }
   ],
   "model_evals": [
     {
       "model_name": "oracle (solution.patch)",
       "role": "oracle",
-      "passed_tasks": 3,
-      "total_tasks": 3,
+      "passed_tasks": 4,
+      "total_tasks": 4,
       "pass_rate": 1.0
     },
     {
       "model_name": "strong-claude-sonnet",
       "role": "strong",
-      "passed_tasks": 2,
-      "total_tasks": 3,
-      "pass_rate": 0.667
+      "passed_tasks": 3,
+      "total_tasks": 4,
+      "pass_rate": 0.75
     },
     {
       "model_name": "weak-deepseek-flash",
       "role": "weak",
       "passed_tasks": 1,
-      "total_tasks": 3,
-      "pass_rate": 0.333
+      "total_tasks": 4,
+      "pass_rate": 0.25
     },
     {
       "model_name": "adversarial_cheats (6 exploits)",
       "role": "cheater",
       "passed_tasks": 0,
-      "total_tasks": 3,
+      "total_tasks": 4,
       "pass_rate": 0.0
     }
   ]

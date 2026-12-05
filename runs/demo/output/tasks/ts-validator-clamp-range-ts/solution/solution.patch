@@ -1,0 +1,15 @@
+diff --git a/src/validator.ts b/src/validator.ts
+index 7807a2a..d915362 100644
+--- a/src/validator.ts
++++ b/src/validator.ts
+@@ -4,3 +4,10 @@ export function inRange(value: number, min: number, max: number): boolean {
+   }
+   return value >= min && value <= max;
+ }
++
++export function clampNumber(value: number, min: number, max: number): number {
++  if (min > max) {
++    throw new Error('min must be <= max');
++  }
++  return Math.min(max, Math.max(min, value));
++}

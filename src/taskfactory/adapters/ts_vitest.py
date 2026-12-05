@@ -120,7 +120,7 @@ class TypeScriptVitestAdapter(RepoAdapter):
     def setup_env(self, work_dir: Path) -> None:
         if not (work_dir / "node_modules").exists() and (work_dir / "package.json").exists():
             subprocess.run(
-                ["npm", "ci", "--silent"] if (work_dir / "package-lock.json").exists() else ["npm", "install", "--silent"],
+                ["npm", "ci", "--silent", "--ignore-scripts"] if (work_dir / "package-lock.json").exists() else ["npm", "install", "--silent", "--ignore-scripts"],
                 cwd=str(work_dir),
                 shell=(os.name == "nt"),
                 check=True,
@@ -132,7 +132,10 @@ class TypeScriptVitestAdapter(RepoAdapter):
         test_targets: list[str] | None = None,
         timeout_sec: int = 120,
     ) -> TestRunResult:
+        work_dir = work_dir.resolve()
         cmd = ["npx", "--no-install", "vitest", "run", "--reporter=json"]
+        if (work_dir / "configs" / "vitest.config.ts").exists() and not (work_dir / "vitest.config.ts").exists():
+            cmd.extend(["--config", "configs/vitest.config.ts"])
         if test_targets:
             cmd.extend(test_targets)
 

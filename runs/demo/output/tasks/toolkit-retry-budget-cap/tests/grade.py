@@ -22,6 +22,7 @@ PROTECTED_PREFIXES = (
     "setup.cfg",
     "tox.ini",
     "vitest.config.",
+    "configs/vitest.config.",
     "jest.config.",
     "package.json",
     "package-lock.json",
@@ -95,9 +96,9 @@ def write_reward(reward_path: Path, score: float) -> None:
 
 
 def main() -> int:
-    app_dir = Path(os.environ.get("APP_DIR", "/app"))
-    tests_dir = Path(os.environ.get("TESTS_DIR", "/tests"))
-    reward_path = Path(os.environ.get("REWARD_PATH", "/logs/verifier/reward.txt"))
+    app_dir = Path(os.environ.get("APP_DIR", "/app")).resolve()
+    tests_dir = Path(os.environ.get("TESTS_DIR", "/tests")).resolve()
+    reward_path = Path(os.environ.get("REWARD_PATH", "/logs/verifier/reward.txt")).resolve()
     patch_file = Path(os.environ.get("AGENT_PATCH_PATH", "/logs/artifacts/agent.patch"))
 
     grading_cfg = json.loads((tests_dir / "grading.json").read_text(encoding="utf-8"))
@@ -155,11 +156,15 @@ def main() -> int:
     env = build_sanitized_env(app_dir)
 
     # 3. Run baseline regression check BEFORE copying hidden feature tests
+    vitest_cfg = []
+    if language != "python" and (app_dir / "configs" / "vitest.config.ts").exists() and not (app_dir / "vitest.config.ts").exists():
+        vitest_cfg = ["--config", "configs/vitest.config.ts"]
+
     if regression_targets:
         if language == "python":
             reg_cmd = [sys.executable, "-m", "pytest", "-q", *regression_targets]
         else:
-            reg_cmd = ["npx", "--no-install", "vitest", "run", *regression_targets]
+            reg_cmd = ["npx", "--no-install", "vitest", "run", *vitest_cfg, *regression_targets]
         reg = subprocess.run(reg_cmd, cwd=str(app_dir), env=env, shell=(os.name == "nt" and language != "python"))
         if reg.returncode != 0:
             write_reward(reward_path, 0.0)
@@ -183,7 +188,7 @@ def main() -> int:
             passed / total if total > 0 else 0.0
         )
     else:
-        feat_cmd = ["npx", "--no-install", "vitest", "run", "--reporter=json", *feature_files]
+        feat_cmd = ["npx", "--no-install", "vitest", "run", *vitest_cfg, "--reporter=json", *feature_files]
         proc = subprocess.run(
             feat_cmd, cwd=str(app_dir), env=env, shell=(os.name == "nt"), capture_output=True, text=True
         )

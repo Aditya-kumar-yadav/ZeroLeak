@@ -4,9 +4,9 @@
   "synthesized": 4,
   "f2p_passed": 4,
   "regression_passed": 4,
-  "mutation_passed": 3,
-  "adversarial_passed": 3,
+  "mutation_passed": 4,
+  "adversarial_passed": 4,
   "spec_aligned": 3,
-  "accepted": 3,
+  "accepted": 4,
   "rejected_reasons": {}
 }

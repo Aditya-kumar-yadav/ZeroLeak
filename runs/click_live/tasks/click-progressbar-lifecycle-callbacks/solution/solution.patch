@@ -1,0 +1,88 @@
+diff --git a/src/click/_termui_impl.py b/src/click/_termui_impl.py
+index f744657..5fadb91 100644
+--- a/src/click/_termui_impl.py
++++ b/src/click/_termui_impl.py
+@@ -52,6 +52,8 @@ class ProgressBar(t.Generic[V]):
+         color: t.Optional[bool] = None,
+         update_min_steps: int = 1,
+         width: int = 30,
++        on_update: t.Optional[t.Callable[[t.Optional[V], float], None]] = None,
++        on_finish: t.Optional[t.Callable[[], None]] = None,
+     ) -> None:
+         self.fill_char = fill_char
+         self.empty_char = empty_char
+@@ -74,6 +76,9 @@ class ProgressBar(t.Generic[V]):
+         self.file = file
+         self.color = color
+         self.update_min_steps = update_min_steps
++        self.on_update = on_update
++        self.on_finish = on_finish
++        self._finished_called = False
+         self._completed_intervals = 0
+         self.width: int = width
+         self.autowidth: bool = width == 0
+@@ -115,6 +120,8 @@ class ProgressBar(t.Generic[V]):
+         exc_value: t.Optional[BaseException],
+         tb: t.Optional[TracebackType],
+     ) -> None:
++        if not self._finished_called:
++            self.finish()
+         self.render_finish()
+ 
+     def __iter__(self) -> t.Iterator[V]:
+@@ -318,11 +325,21 @@ class ProgressBar(t.Generic[V]):
+             self.render_progress()
+             self._completed_intervals = 0
+ 
++            if self.on_update is not None:
++                self.on_update(self.current_item, self.pct)
++
+     def finish(self) -> None:
++        if self._finished_called:
++            return
++
++        self._finished_called = True
+         self.eta_known = False
+         self.current_item = None
+         self.finished = True
+ 
++        if self.on_finish is not None:
++            self.on_finish()
++
+     def generator(self) -> t.Iterator[V]:
+         """Return a generator which yields the items added to the bar
+         during construction, and updates the progress bar *after* the
+diff --git a/src/click/termui.py b/src/click/termui.py
+index db7a4b2..4fa3e37 100644
+--- a/src/click/termui.py
++++ b/src/click/termui.py
+@@ -296,6 +296,8 @@ def progressbar(
+     file: t.Optional[t.TextIO] = None,
+     color: t.Optional[bool] = None,
+     update_min_steps: int = 1,
++    on_update: t.Optional[t.Callable[[t.Optional[V], float], None]] = None,
++    on_finish: t.Optional[t.Callable[[], None]] = None,
+ ) -> "ProgressBar[V]":
+     """This function creates an iterable context manager that can be used
+     to iterate over something while showing a progress bar.  It will
+@@ -390,6 +392,11 @@ def progressbar(
+                   which is not the case by default.
+     :param update_min_steps: Render only when this many updates have
+         completed. This allows tuning for very fast iterators.
++    :param on_update: A callable invoked after each rendered progress
++        update with the current item (or ``None``) and the current
++        percentage as a float between 0 and 1.
++    :param on_finish: A callable invoked once when the progress bar is
++        finished.
+ 
+     .. versionchanged:: 8.0
+         Output is shown even if execution time is less than 0.5 seconds.
+@@ -429,6 +436,8 @@ def progressbar(
+         width=width,
+         color=color,
+         update_min_steps=update_min_steps,
++        on_update=on_update,
++        on_finish=on_finish,
+     )
+ 
+ 

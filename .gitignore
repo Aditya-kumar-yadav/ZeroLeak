@@ -13,6 +13,6 @@ runs/*/work/
 runs/*/tmp/
 runs/*/output/work/
 runs/*/output/*_cached_repo/
-runs/click_live/
+runs/*/scan.json
 llm_cache_live/
 .DS_Store

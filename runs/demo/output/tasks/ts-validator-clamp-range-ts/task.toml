@@ -1,0 +1,44 @@
+schema_version = "1.4"
+artifacts = []
+
+[metadata]
+name = "ts-validator-clamp-range-ts"
+title = "Add clampNumber helper to src/validator.ts"
+category = "feature-development"
+repo = "demo/ts-validator"
+repo_url = "C:\\Users\\bitd\\Downloads\\coding-task-factory\\runs\\demo\\ts_fixture_repo"
+base_ref = "main"
+base_commit = "7280b0e50c6a1868c3d62220c9ff39452c124997"
+license = "MIT"
+language = "typescript"
+test_runner = "vitest"
+subsystem = "validator"
+change_kind = "new_public_api"
+difficulty = "medium"
+files_changed = ["src/validator.ts"]
+fail_to_pass_count = 2
+pass_to_pass_count = 1
+mutation_score = 1.0
+generator = "taskfactory 0.1.0"
+
+[verifier]
+timeout_sec = 900.0
+environment_mode = "separate"
+
+[[verifier.collect]]
+command = "mkdir -p /logs/artifacts && cd /app && git add -A && git diff --cached --binary 7280b0e50c6a1868c3d62220c9ff39452c124997 > /logs/artifacts/agent.patch || : > /logs/artifacts/agent.patch"
+timeout_sec = 120.0
+
+[verifier.env]
+
+[agent]
+timeout_sec = 1800.0
+
+[environment]
+build_timeout_sec = 1200.0
+os = "linux"
+mcp_servers = []
+
+[environment.env]
+
+[solution.env]

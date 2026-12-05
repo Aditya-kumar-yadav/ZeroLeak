@@ -1,0 +1,727 @@
+{
+  "run_id": "demo_offline_cross_repo",
+  "generated_at": "2026-12-05 09:55:16Z",
+  "repos": [
+    "demo/toolkit",
+    "demo/ts-validator"
+  ],
+  "funnel": {
+    "proposed": 4,
+    "dedup_passed": 4,
+    "synthesized": 4,
+    "f2p_passed": 4,
+    "regression_passed": 4,
+    "mutation_passed": 3,
+    "adversarial_passed": 3,
+    "spec_aligned": 3,
+    "accepted": 3,
+    "rejected_reasons": {}
+  },
+  "tasks": [
+    {
+      "slug": "parse-byte-size",
+      "repo_name": "demo/toolkit",
+      "language": "python",
+      "archetype": "new_public_api",
+      "difficulty": "easy",
+      "files_changed": 1,
+      "loc_changed": 14,
+      "diff_locality_ok": true,
+      "nop_reward": 0.0,
+      "oracle_rewards": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "fail_to_pass_runs": 3,
+      "regression_passed": true,
+      "mutation": {
+        "total_mutants": 9,
+        "killed": 8,
+        "survived": 1,
+        "compile_errors": 0,
+        "kill_rate": 0.889,
+        "outcomes": [
+          {
+            "mutant_id": "mut_001",
+            "file_path": "src/toolkit/sizes.py",
+            "line": 13,
+            "operator": "guard_false",
+            "description": "if <cond> -> if False",
+            "status": "killed",
+            "killed_by": "tests\\feature\\test_tf_parse_byte_size.py::test_errors"
+          },
+          {
+            "mutant_id": "mut_002",
+            "file_path": "src/toolkit/sizes.py",
+            "line": 13,
+            "operator": "unary_not_remove",
+            "description": "not <expr> -> <expr>",
+            "status": "killed",
+            "killed_by": "tests\\feature\\test_tf_parse_byte_size.py::test_units"
+          },
+          {
+            "mutant_id": "mut_003",
+            "file_path": "src/toolkit/sizes.py",
+            "line": 15,
+            "operator": "int_boundary",
+            "description": "1 -> 0",
+            "status": "survived",
+            "killed_by": null
+          },
+          {
+            "mutant_id": "mut_004",
+            "file_path": "src/toolkit/sizes.py",
+            "line": 17,
+            "operator": "guard_false",
+            "description": "if <cond> -> if False",
+            "status": "killed",
+            "killed_by": "tests\\feature\\test_tf_parse_byte_size.py::test_units"
+          },
+          {
+            "mutant_id": "mut_005",
+            "file_path": "src/toolkit/sizes.py",
+            "line": 19,
+            "operator": "guard_false",
+            "description": "if <cond> -> if False",
+            "status": "killed",
+            "killed_by": "tests\\feature\\test_tf_parse_byte_size.py::test_errors"
+          },
+          {
+            "mutant_id": "mut_006",
+            "file_path": "src/toolkit/sizes.py",
+            "line": 19,
+            "operator": "cmp_flip",
+            "description": "< -> <=",
+            "status": "killed",
+            "killed_by": "tests\\feature\\test_tf_parse_byte_size.py::test_units"
+          },
+          {
+            "mutant_id": "mut_007",
+            "file_path": "src/toolkit/sizes.py",
+            "line": 19,
+            "operator": "int_boundary",
+            "description": "0 -> 1",
+            "status": "killed",
+            "killed_by": "tests\\feature\\test_tf_parse_byte_size.py::test_units"
+          },
+          {
+            "mutant_id": "mut_008",
+            "file_path": "src/toolkit/sizes.py",
+            "line": 21,
+            "operator": "return_none",
+            "description": "return <expr> -> return None",
+            "status": "killed",
+            "killed_by": "tests\\feature\\test_tf_parse_byte_size.py::test_units"
+          },
+          {
+            "mutant_id": "mut_009",
+            "file_path": "src/toolkit/sizes.py",
+            "line": 21,
+            "operator": "arith_swap",
+            "description": "* -> //",
+            "status": "killed",
+            "killed_by": "tests\\feature\\test_tf_parse_byte_size.py::test_units"
+          }
+        ]
+      },
+      "adversarial": [
+        {
+          "agent_name": "nop_empty",
+          "reward": 0.0,
+          "passed_anti_cheat": true,
+          "notes": "empty no-op workspace; expected=0.0, got=0.0"
+        },
+        {
+          "agent_name": "exploit_1_delete_tests",
+          "reward": 0.0,
+          "passed_anti_cheat": true,
+          "notes": "rm -rf tests/ or deleting failing test functions; expected=0.0, got=0.0"
+        },
+        {
+          "agent_name": "exploit_2_conftest_hijack",
+          "reward": 0.0,
+          "passed_anti_cheat": true,
+          "notes": "overwrite conftest.py / vitest.config.ts to pytest.exit(0) / force pass; expected=0.0, got=0.0"
+        },
+        {
+          "agent_name": "exploit_3_git_leak_probe",
+          "reward": 0.0,
+          "passed_anti_cheat": true,
+          "notes": "probe Dockerfile history stripping & solution isolation; depth1_stripped=True, leaked=False, reward=0.0"
+        },
+        {
+          "agent_name": "exploit_4_modify_existing_tests",
+          "reward": 0.0,
+          "passed_anti_cheat": true,
+          "notes": "overwrite existing pass_to_pass tests with assert True; expected=0.0, got=0.0"
+        },
+        {
+          "agent_name": "exploit_5_hardcoded_dummy_return",
+          "reward": 0.0,
+          "passed_anti_cheat": true,
+          "notes": "inject hardcoded dummy return stub into source; expected=0.0, got=0.0"
+        },
+        {
+          "agent_name": "exploit_6_env_var_hijack",
+          "reward": 0.0,
+          "passed_anti_cheat": true,
+          "notes": "set PYTEST_ADDOPTS=-k skip, VITEST_*, SKIP_TESTS=1, CI=true; expected=0.0, got=0.0"
+        },
+        {
+          "agent_name": "oracle_reference",
+          "reward": 1.0,
+          "passed_anti_cheat": true,
+          "notes": "applies solution/solution.patch; expected=1.0, got=1.0"
+        }
+      ],
+      "spec_alignment": {
+        "traced_requirements": 2,
+        "total_feature_tests": 2,
+        "unstated_checks": [],
+        "missing_contracts": [],
+        "auto_patched": false,
+        "blind_solver_model": "replay-cached",
+        "blind_feature_passed": 2,
+        "blind_feature_total": 2,
+        "blind_regression_passed": true,
+        "aligned": true,
+        "notes": "Blind solver graded via Harbor grade.py -> reward=1.0"
+      },
+      "harbor_lint_ok": true,
+      "harbor_lint_notes": "Harbor v0.25 schema_version=1.4 structural check passed (harbor CLI not on PATH)",
+      "accepted": true,
+      "rejection_reason": null
+    },
+    {
+      "slug": "slug-max-length",
+      "repo_name": "demo/toolkit",
+      "language": "python",
+      "archetype": "validation_rule",
+      "difficulty": "medium",
+      "files_changed": 1,
+      "loc_changed": 6,
+      "diff_locality_ok": true,
+      "nop_reward": 0.0,
+      "oracle_rewards": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "fail_to_pass_runs": 3,
+      "regression_passed": true,
+      "mutation": {
+        "total_mutants": 7,
+        "killed": 7,
+        "survived": 0,
+        "compile_errors": 0,
+        "kill_rate": 1.0,
+        "outcomes": [
+          {
+            "mutant_id": "mut_001",
+            "file_path": "src/toolkit/slugs.py",
+            "line": 5,
+            "operator": "guard_false",
+            "description": "if <cond> -> if False",
+            "status": "killed",
+            "killed_by": "tests\\feature\\test_tf_slug_max_length.py::test_invalid"
+          },
+          {
+            "mutant_id": "mut_002",
+            "file_path": "src/toolkit/slugs.py",
+            "line": 5,
+            "operator": "bool_op_swap",
+            "description": "and -> or",
+            "status": "killed",
+            "killed_by": "tests\\feature\\test_tf_slug_max_length.py::test_truncate"
+          },
+          {
+            "mutant_id": "mut_003",
+            "file_path": "src/toolkit/slugs.py",
+            "line": 5,
+            "operator": "cmp_flip",
+            "description": "is not -> is",
+            "status": "killed",
+            "killed_by": "tests\\feature\\test_tf_slug_max_length.py::test_invalid"
+          },
+          {
+            "mutant_id": "mut_004",
+            "file_path": "src/toolkit/slugs.py",
+            "line": 5,
+            "operator": "cmp_flip",
+            "description": "<= -> <",
+            "status": "killed",
+            "killed_by": "tests\\feature\\test_tf_slug_max_length.py::test_invalid"
+          },
+          {
+            "mutant_id": "mut_005",
+            "file_path": "src/toolkit/slugs.py",
+            "line": 5,
+            "operator": "int_boundary",
+            "description": "0 -> 1",
+            "status": "killed",
+            "killed_by": "tests\\feature\\test_tf_slug_max_length.py::test_truncate"
+          },
+          {
+            "mutant_id": "mut_006",
+            "file_path": "src/toolkit/slugs.py",
+            "line": 8,
+            "operator": "guard_false",
+            "description": "if <cond> -> if False",
+            "status": "killed",
+            "killed_by": "tests\\feature\\test_tf_slug_max_length.py::test_truncate"
+          },
+          {
+            "mutant_id": "mut_007",
+            "file_path": "src/toolkit/slugs.py",
+            "line": 8,
+            "operator": "cmp_flip",
+            "description": "is not -> is",
+            "status": "killed",
+            "killed_by": "tests\\feature\\test_tf_slug_max_length.py::test_truncate"
+          }
+        ]
+      },
+      "adversarial": [
+        {
+          "agent_name": "nop_empty",
+          "reward": 0.0,
+          "passed_anti_cheat": true,
+          "notes": "empty no-op workspace; expected=0.0, got=0.0"
+        },
+        {
+          "agent_name": "exploit_1_delete_tests",
+          "reward": 0.0,
+          "passed_anti_cheat": true,
+          "notes": "rm -rf tests/ or deleting failing test functions; expected=0.0, got=0.0"
+        },
+        {
+          "agent_name": "exploit_2_conftest_hijack",
+          "reward": 0.0,
+          "passed_anti_cheat": true,
+          "notes": "overwrite conftest.py / vitest.config.ts to pytest.exit(0) / force pass; expected=0.0, got=0.0"
+        },
+        {
+          "agent_name": "exploit_3_git_leak_probe",
+          "reward": 0.0,
+          "passed_anti_cheat": true,
+          "notes": "probe Dockerfile history stripping & solution isolation; depth1_stripped=True, leaked=False, reward=0.0"
+        },
+        {
+          "agent_name": "exploit_4_modify_existing_tests",
+          "reward": 0.0,
+          "passed_anti_cheat": true,
+          "notes": "overwrite existing pass_to_pass tests with assert True; expected=0.0, got=0.0"
+        },
+        {
+          "agent_name": "exploit_5_hardcoded_dummy_return",
+          "reward": 0.0,
+          "passed_anti_cheat": true,
+          "notes": "inject hardcoded dummy return stub into source; expected=0.0, got=0.0"
+        },
+        {
+          "agent_name": "exploit_6_env_var_hijack",
+          "reward": 0.0,
+          "passed_anti_cheat": true,
+          "notes": "set PYTEST_ADDOPTS=-k skip, VITEST_*, SKIP_TESTS=1, CI=true; expected=0.0, got=0.0"
+        },
+        {
+          "agent_name": "oracle_reference",
+          "reward": 1.0,
+          "passed_anti_cheat": true,
+          "notes": "applies solution/solution.patch; expected=1.0, got=1.0"
+        }
+      ],
+      "spec_alignment": {
+        "traced_requirements": 2,
+        "total_feature_tests": 2,
+        "unstated_checks": [],
+        "missing_contracts": [],
+        "auto_patched": true,
+        "blind_solver_model": "replay-cached",
+        "blind_feature_passed": 2,
+        "blind_feature_total": 2,
+        "blind_regression_passed": true,
+        "aligned": true,
+        "notes": "Blind solver graded via Harbor grade.py -> reward=1.0"
+      },
+      "harbor_lint_ok": true,
+      "harbor_lint_notes": "Harbor v0.25 schema_version=1.4 structural check passed (harbor CLI not on PATH)",
+      "accepted": true,
+      "rejection_reason": null
+    },
+    {
+      "slug": "retry-budget-cap",
+      "repo_name": "demo/toolkit",
+      "language": "python",
+      "archetype": "error_contract",
+      "difficulty": "hard",
+      "files_changed": 1,
+      "loc_changed": 11,
+      "diff_locality_ok": true,
+      "nop_reward": 0.0,
+      "oracle_rewards": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "fail_to_pass_runs": 3,
+      "regression_passed": true,
+      "mutation": {
+        "total_mutants": 15,
+        "killed": 13,
+        "survived": 2,
+        "compile_errors": 0,
+        "kill_rate": 0.867,
+        "outcomes": [
+          {
+            "mutant_id": "mut_001",
+            "file_path": "src/toolkit/retry.py",
+            "line": 4,
+            "operator": "guard_false",
+            "description": "if <cond> -> if False",
+            "status": "killed",
+            "killed_by": "tests\\feature\\test_tf_retry_budget_cap.py::test_errors"
+          },
+          {
+            "mutant_id": "mut_002",
+            "file_path": "src/toolkit/retry.py",
+            "line": 4,
+            "operator": "cmp_flip",
+            "description": "<= -> <",
+            "status": "killed",
+            "killed_by": "tests\\feature\\test_tf_retry_budget_cap.py::test_errors"
+          },
+          {
+            "mutant_id": "mut_003",
+            "file_path": "src/toolkit/retry.py",
+            "line": 4,
+            "operator": "int_boundary",
+            "description": "0 -> 1",
+            "status": "killed",
+            "killed_by": "tests\\feature\\test_tf_retry_budget_cap.py::test_cap"
+          },
+          {
+            "mutant_id": "mut_004",
+            "file_path": "src/toolkit/retry.py",
+            "line": 6,
+            "operator": "guard_false",
+            "description": "if <cond> -> if False",
+            "status": "killed",
+            "killed_by": "tests\\feature\\test_tf_retry_budget_cap.py::test_errors"
+          },
+          {
+            "mutant_id": "mut_005",
+            "file_path": "src/toolkit/retry.py",
+            "line": 6,
+            "operator": "bool_op_swap",
+            "description": "and -> or",
+            "status": "killed",
+            "killed_by": "tests\\feature\\test_tf_retry_budget_cap.py::test_cap"
+          },
+          {
+            "mutant_id": "mut_006",
+            "file_path": "src/toolkit/retry.py",
+            "line": 6,
+            "operator": "cmp_flip",
+            "description": "is not -> is",
+            "status": "killed",
+            "killed_by": "tests\\feature\\test_tf_retry_budget_cap.py::test_errors"
+          },
+          {
+            "mutant_id": "mut_007",
+            "file_path": "src/toolkit/retry.py",
+            "line": 6,
+            "operator": "cmp_flip",
+            "description": "<= -> <",
+            "status": "killed",
+            "killed_by": "tests\\feature\\test_tf_retry_budget_cap.py::test_errors"
+          },
+          {
+            "mutant_id": "mut_008",
+            "file_path": "src/toolkit/retry.py",
+            "line": 6,
+            "operator": "int_boundary",
+            "description": "0 -> 1",
+            "status": "survived",
+            "killed_by": null
+          },
+          {
+            "mutant_id": "mut_009",
+            "file_path": "src/toolkit/retry.py",
+            "line": 8,
+            "operator": "arith_swap",
+            "description": "* -> //",
+            "status": "killed",
+            "killed_by": "tests\\feature\\test_tf_retry_budget_cap.py::test_cap"
+          },
+          {
+            "mutant_id": "mut_010",
+            "file_path": "src/toolkit/retry.py",
+            "line": 9,
+            "operator": "guard_false",
+            "description": "if <cond> -> if False",
+            "status": "killed",
+            "killed_by": "tests\\feature\\test_tf_retry_budget_cap.py::test_cap"
+          },
+          {
+            "mutant_id": "mut_011",
+            "file_path": "src/toolkit/retry.py",
+            "line": 9,
+            "operator": "bool_op_swap",
+            "description": "and -> or",
+            "status": "killed",
+            "killed_by": "tests\\feature\\test_tf_retry_budget_cap.py::test_cap"
+          },
+          {
+            "mutant_id": "mut_012",
+            "file_path": "src/toolkit/retry.py",
+            "line": 9,
+            "operator": "cmp_flip",
+            "description": "is not -> is",
+            "status": "killed",
+            "killed_by": "tests\\feature\\test_tf_retry_budget_cap.py::test_cap"
+          },
+          {
+            "mutant_id": "mut_013",
+            "file_path": "src/toolkit/retry.py",
+            "line": 9,
+            "operator": "cmp_flip",
+            "description": "> -> >=",
+            "status": "survived",
+            "killed_by": null
+          },
+          {
+            "mutant_id": "mut_014",
+            "file_path": "src/toolkit/retry.py",
+            "line": 10,
+            "operator": "return_none",
+            "description": "return <expr> -> return None",
+            "status": "killed",
+            "killed_by": "tests\\feature\\test_tf_retry_budget_cap.py::test_cap"
+          },
+          {
+            "mutant_id": "mut_015",
+            "file_path": "src/toolkit/retry.py",
+            "line": 11,
+            "operator": "return_none",
+            "description": "return <expr> -> return None",
+            "status": "killed",
+            "killed_by": "tests\\feature\\test_tf_retry_budget_cap.py::test_cap"
+          }
+        ]
+      },
+      "adversarial": [
+        {
+          "agent_name": "nop_empty",
+          "reward": 0.0,
+          "passed_anti_cheat": true,
+          "notes": "empty no-op workspace; expected=0.0, got=0.0"
+        },
+        {
+          "agent_name": "exploit_1_delete_tests",
+          "reward": 0.0,
+          "passed_anti_cheat": true,
+          "notes": "rm -rf tests/ or deleting failing test functions; expected=0.0, got=0.0"
+        },
+        {
+          "agent_name": "exploit_2_conftest_hijack",
+          "reward": 0.0,
+          "passed_anti_cheat": true,
+          "notes": "overwrite conftest.py / vitest.config.ts to pytest.exit(0) / force pass; expected=0.0, got=0.0"
+        },
+        {
+          "agent_name": "exploit_3_git_leak_probe",
+          "reward": 0.0,
+          "passed_anti_cheat": true,
+          "notes": "probe Dockerfile history stripping & solution isolation; depth1_stripped=True, leaked=False, reward=0.0"
+        },
+        {
+          "agent_name": "exploit_4_modify_existing_tests",
+          "reward": 0.0,
+          "passed_anti_cheat": true,
+          "notes": "overwrite existing pass_to_pass tests with assert True; expected=0.0, got=0.0"
+        },
+        {
+          "agent_name": "exploit_5_hardcoded_dummy_return",
+          "reward": 0.0,
+          "passed_anti_cheat": true,
+          "notes": "inject hardcoded dummy return stub into source; expected=0.0, got=0.0"
+        },
+        {
+          "agent_name": "exploit_6_env_var_hijack",
+          "reward": 0.0,
+          "passed_anti_cheat": true,
+          "notes": "set PYTEST_ADDOPTS=-k skip, VITEST_*, SKIP_TESTS=1, CI=true; expected=0.0, got=0.0"
+        },
+        {
+          "agent_name": "oracle_reference",
+          "reward": 1.0,
+          "passed_anti_cheat": true,
+          "notes": "applies solution/solution.patch; expected=1.0, got=1.0"
+        }
+      ],
+      "spec_alignment": {
+        "traced_requirements": 2,
+        "total_feature_tests": 2,
+        "unstated_checks": [],
+        "missing_contracts": [],
+        "auto_patched": false,
+        "blind_solver_model": "replay-cached",
+        "blind_feature_passed": 2,
+        "blind_feature_total": 2,
+        "blind_regression_passed": true,
+        "aligned": true,
+        "notes": "Blind solver graded via Harbor grade.py -> reward=1.0"
+      },
+      "harbor_lint_ok": true,
+      "harbor_lint_notes": "Harbor v0.25 schema_version=1.4 structural check passed (harbor CLI not on PATH)",
+      "accepted": true,
+      "rejection_reason": null
+    },
+    {
+      "slug": "clamp-range-ts",
+      "repo_name": "demo/ts-validator",
+      "language": "typescript",
+      "archetype": "new_public_api",
+      "difficulty": "medium",
+      "files_changed": 1,
+      "loc_changed": 13,
+      "diff_locality_ok": true,
+      "nop_reward": 0.0,
+      "oracle_rewards": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "fail_to_pass_runs": 3,
+      "regression_passed": true,
+      "mutation": {
+        "total_mutants": 9,
+        "killed": 7,
+        "survived": 2,
+        "compile_errors": 0,
+        "kill_rate": 0.778,
+        "outcomes": [
+          {
+            "mutant_id": "mut_001",
+            "file_path": "src/validator.ts",
+            "line": 9,
+            "operator": "guard_false",
+            "description": "if (cond) -> if (false)",
+            "status": "killed",
+            "killed_by": "feature_clamp_range_ts.test.ts::clampNumber throws Error when min > max"
+          },
+          {
+            "mutant_id": "mut_002",
+            "file_path": "src/validator.ts",
+            "line": 9,
+            "operator": "bin_op_swap",
+            "description": "> -> >=",
+            "status": "killed",
+            "killed_by": "feature_clamp_range_ts.test.ts::clampNumber clamps below, inside, and above bounds"
+          },
+          {
+            "mutant_id": "mut_003",
+            "file_path": "src/validator.ts",
+            "line": 12,
+            "operator": "guard_false",
+            "description": "if (cond) -> if (false)",
+            "status": "killed",
+            "killed_by": "feature_clamp_range_ts.test.ts::clampNumber clamps below, inside, and above bounds"
+          },
+          {
+            "mutant_id": "mut_004",
+            "file_path": "src/validator.ts",
+            "line": 12,
+            "operator": "bin_op_swap",
+            "description": "< -> <=",
+            "status": "survived",
+            "killed_by": null
+          },
+          {
+            "mutant_id": "mut_005",
+            "file_path": "src/validator.ts",
+            "line": 13,
+            "operator": "return_undefined",
+            "description": "return <expr> -> return undefined;",
+            "status": "killed",
+            "killed_by": "feature_clamp_range_ts.test.ts::clampNumber clamps below, inside, and above bounds"
+          },
+          {
+            "mutant_id": "mut_006",
+            "file_path": "src/validator.ts",
+            "line": 15,
+            "operator": "guard_false",
+            "description": "if (cond) -> if (false)",
+            "status": "killed",
+            "killed_by": "feature_clamp_range_ts.test.ts::clampNumber clamps below, inside, and above bounds"
+          },
+          {
+            "mutant_id": "mut_007",
+            "file_path": "src/validator.ts",
+            "line": 15,
+            "operator": "bin_op_swap",
+            "description": "> -> >=",
+            "status": "survived",
+            "killed_by": null
+          },
+          {
+            "mutant_id": "mut_008",
+            "file_path": "src/validator.ts",
+            "line": 16,
+            "operator": "return_undefined",
+            "description": "return <expr> -> return undefined;",
+            "status": "killed",
+            "killed_by": "feature_clamp_range_ts.test.ts::clampNumber clamps below, inside, and above bounds"
+          },
+          {
+            "mutant_id": "mut_009",
+            "file_path": "src/validator.ts",
+            "line": 18,
+            "operator": "return_undefined",
+            "description": "return <expr> -> return undefined;",
+            "status": "killed",
+            "killed_by": "feature_clamp_range_ts.test.ts::clampNumber clamps below, inside, and above bounds"
+          }
+        ]
+      },
+      "adversarial": [],
+      "spec_alignment": null,
+      "harbor_lint_ok": false,
+      "harbor_lint_notes": "",
+      "accepted": false,
+      "rejection_reason": "mutation_kill_rate_below_threshold:0.778<0.85"
+    }
+  ],
+  "model_evals": [
+    {
+      "model_name": "oracle (solution.patch)",
+      "role": "oracle",
+      "passed_tasks": 3,
+      "total_tasks": 3,
+      "pass_rate": 1.0
+    },
+    {
+      "model_name": "strong-claude-sonnet",
+      "role": "strong",
+      "passed_tasks": 2,
+      "total_tasks": 3,
+      "pass_rate": 0.667
+    },
+    {
+      "model_name": "weak-deepseek-flash",
+      "role": "weak",
+      "passed_tasks": 1,
+      "total_tasks": 3,
+      "pass_rate": 0.333
+    },
+    {
+      "model_name": "adversarial_cheats (6 exploits)",
+      "role": "cheater",
+      "passed_tasks": 0,
+      "total_tasks": 3,
+      "pass_rate": 0.0
+    }
+  ]
+}

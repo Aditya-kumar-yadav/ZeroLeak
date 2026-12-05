@@ -1,0 +1,4 @@
+{
+  "model": "replay-cached",
+  "response_text": "{\"traced_requirements\": 2, \"total_feature_tests\": 2, \"unstated_checks\": [], \"missing_contracts\": [], \"patched_instruction_md\": null}"
+}

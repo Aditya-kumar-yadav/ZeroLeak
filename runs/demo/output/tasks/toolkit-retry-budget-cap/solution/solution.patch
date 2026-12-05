@@ -1,0 +1,18 @@
+diff --git a/src/toolkit/retry.py b/src/toolkit/retry.py
+index 72f005e..79968c6 100644
+--- a/src/toolkit/retry.py
++++ b/src/toolkit/retry.py
+@@ -1,4 +1,11 @@
+-def compute_backoff(attempt: int, base: float = 1.0) -> float:
++def compute_backoff(attempt: int, base: float = 1.0, max_delay: float | None = None) -> float:
+     if attempt < 0:
+         raise ValueError('attempt must be non-negative')
+-    return base * (2 ** attempt)
++    if base <= 0:
++        raise ValueError('base must be positive')
++    if max_delay is not None and max_delay <= 0:
++        raise ValueError('max_delay must be positive')
++    delay = base * (2 ** attempt)
++    if max_delay is not None and delay > max_delay:
++        return max_delay
++    return delay

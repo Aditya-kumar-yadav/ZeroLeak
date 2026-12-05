@@ -1,0 +1,4 @@
+{
+  "model": "replay-cached",
+  "response_text": "[{\"slug\": \"clamp-range-ts\", \"title\": \"Add clampNumber helper to src/validator.ts\", \"subsystem\": \"validator\", \"archetype\": \"new_public_api\", \"difficulty\": \"medium\", \"target_files\": [\"src/validator.ts\"], \"rationale\": \"Adds companion clamping helper alongside inRange.\", \"requirements\": [\"Export `clampNumber(value: number, min: number, max: number): number` in `src/validator.ts`.\", \"Throw Error('min must be <= max') when `min > max`, otherwise clamp value into `[min, max]`.\"], \"edge_cases\": [\"min === max returns min\", \"value below min returns min\"], \"non_goals\": [\"Do not modify inRange\"]}]"
+}

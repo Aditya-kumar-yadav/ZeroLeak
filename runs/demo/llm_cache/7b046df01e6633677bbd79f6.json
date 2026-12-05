@@ -1,0 +1,4 @@
+{
+  "model": "replay-cached",
+  "response_text": "{\"edits\": [{\"file_path\": \"src/toolkit/sizes.py\", \"search\": \"    if value > high:\\n        return high\\n    return value\\n\", \"replace\": \"    if value > high:\\n        return high\\n    return value\\n\\n\\ndef parse_byte_size(spec: str) -> int:\\n    text = spec.strip().upper()\\n    if not text:\\n        raise ValueError('empty size spec')\\n    units = [('GB', 1024 ** 3), ('MB', 1024 ** 2), ('KB', 1024), ('B', 1)]\\n    for suffix, mult in units:\\n        if text.endswith(suffix):\\n            val = float(text[:-len(suffix)].strip())\\n            if val < 0:\\n                raise ValueError('negative size')\\n            return int(val * mult)\\n    raise ValueError(f'unknown unit in {spec!r}')\\n\"}]}"
+}

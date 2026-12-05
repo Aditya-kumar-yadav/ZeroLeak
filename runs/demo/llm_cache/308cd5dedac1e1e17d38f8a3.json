@@ -1,0 +1,4 @@
+{
+  "model": "strong-claude-sonnet",
+  "response_text": "{\"edits\": [{\"file_path\": \"src/toolkit/slugs.py\", \"search\": \"def normalize_slug(text: str) -> str:\\n    cleaned = re.sub(r'[^a-z0-9]+', '-', text.strip().lower()).strip('-')\\n    if not cleaned:\\n        raise ValueError('empty slug')\\n    return cleaned\\n\", \"replace\": \"def normalize_slug(text: str, max_length: int | None = None) -> str:\\n    if max_length is not None and max_length <= 0:\\n        raise ValueError('max_length must be positive')\\n    cleaned = re.sub(r'[^a-z0-9]+', '-', text.strip().lower()).strip('-')\\n    if max_length is not None:\\n        cleaned = cleaned[:max_length].rstrip('-')\\n    if not cleaned:\\n        raise ValueError('empty slug')\\n    return cleaned\\n\"}]}"
+}

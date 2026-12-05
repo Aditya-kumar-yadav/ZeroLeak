@@ -1,0 +1,4 @@
+{
+  "model": "replay-cached",
+  "response_text": "{\"traced_requirements\": 1, \"total_feature_tests\": 2, \"unstated_checks\": [\"Missing ValueError keyword contract\"], \"missing_contracts\": [\"Specify ValueError condition\"], \"patched_instruction_md\": \"# Add max_length to normalize_slug\\n\\nUpdate `normalize_slug(text: str, max_length: int | None = None) -> str` in `src/toolkit/slugs.py`. Raise `ValueError` ('positive' if `max_length <= 0`, 'empty' if empty after slicing) and strip trailing `-`.\\n\"}"
+}

@@ -1,0 +1,18 @@
+diff --git a/src/toolkit/slugs.py b/src/toolkit/slugs.py
+index 94795fe..78a2624 100644
+--- a/src/toolkit/slugs.py
++++ b/src/toolkit/slugs.py
+@@ -1,8 +1,12 @@
+ import re
+ 
+ 
+-def normalize_slug(text: str) -> str:
++def normalize_slug(text: str, max_length: int | None = None) -> str:
++    if max_length is not None and max_length <= 0:
++        raise ValueError('max_length must be positive')
+     cleaned = re.sub(r'[^a-z0-9]+', '-', text.strip().lower()).strip('-')
++    if max_length is not None:
++        cleaned = cleaned[:max_length].rstrip('-')
+     if not cleaned:
+         raise ValueError('empty slug')
+     return cleaned

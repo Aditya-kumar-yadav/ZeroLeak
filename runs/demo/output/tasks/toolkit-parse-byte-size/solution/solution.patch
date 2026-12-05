@@ -1,0 +1,22 @@
+diff --git a/src/toolkit/sizes.py b/src/toolkit/sizes.py
+index 0c11525..f0a06ef 100644
+--- a/src/toolkit/sizes.py
++++ b/src/toolkit/sizes.py
+@@ -6,3 +6,17 @@ def clamp(value: int, low: int, high: int) -> int:
+     if value > high:
+         return high
+     return value
++
++
++def parse_byte_size(spec: str) -> int:
++    text = spec.strip().upper()
++    if not text:
++        raise ValueError('empty size spec')
++    units = [('GB', 1024 ** 3), ('MB', 1024 ** 2), ('KB', 1024), ('B', 1)]
++    for suffix, mult in units:
++        if text.endswith(suffix):
++            val = float(text[:-len(suffix)].strip())
++            if val < 0:
++                raise ValueError('negative size')
++            return int(val * mult)
++    raise ValueError(f'unknown unit in {spec!r}')

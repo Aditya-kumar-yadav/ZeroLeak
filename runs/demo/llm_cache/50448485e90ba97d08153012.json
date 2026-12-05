@@ -1,0 +1,4 @@
+{
+  "model": "replay-cached",
+  "response_text": "{\"edits\": [{\"file_path\": \"src/validator.ts\", \"search\": \"  return value >= min && value <= max;\\n}\\n\", \"replace\": \"  return value >= min && value <= max;\\n}\\n\\nexport function clampNumber(value: number, min: number, max: number): number {\\n  if (min > max) {\\n    throw new Error('min must be <= max');\\n  }\\n  if (value < min) {\\n    return min;\\n  }\\n  if (value > max) {\\n    return max;\\n  }\\n  return value;\\n}\\n\"}]}"
+}

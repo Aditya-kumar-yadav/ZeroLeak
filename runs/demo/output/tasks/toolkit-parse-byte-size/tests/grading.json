@@ -1,0 +1,14 @@
+{
+  "base_commit": "be8b6ecfe580f024632f73bd3b94faee7a3440a1",
+  "language": "python",
+  "feature_files": [
+    "tests/feature/test_tf_parse_byte_size.py"
+  ],
+  "regression_targets": [
+    "tests\\test_toolkit.py"
+  ],
+  "protected_hashes": {
+    "tests/test_toolkit.py": "136258d371f03a17696cb46c1064d01b497c9467a97be02d00990057cfb79c34",
+    "pyproject.toml": "fed7661d9ca1d4268e8df0b0d78c26edf212037a24631740a36d0e9cc56b5574"
+  }
+}

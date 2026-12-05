@@ -108,7 +108,8 @@ def render_scorecard_markdown(sc: Scorecard) -> str:
             spec_s = f"{t.spec_alignment.blind_feature_passed}/{t.spec_alignment.blind_feature_total}{patch_tag}"
         else:
             spec_s = "-"
-        status = "ACCEPTED" if (t.accepted and (not t.adversarial or adv_ok)) else f"REJECTED ({t.rejection_reason or 'gate'})"
+        reason_clean = (t.rejection_reason or "gate").replace("\r", " ").replace("\n", " ")[:120]
+        status = "ACCEPTED" if (t.accepted and (not t.adversarial or adv_ok)) else f"REJECTED ({reason_clean})"
         diff_s = f"{t.files_changed}f/{t.loc_changed}L" if t.files_changed else "-"
         task_rows.append([
             f"`{t.slug}`",

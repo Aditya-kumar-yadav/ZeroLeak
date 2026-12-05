@@ -62,7 +62,7 @@ def _extract_json_object(raw: str) -> dict:
     return json.loads(cleaned)
 
 
-def _read_context_files(repo_dir: Path, file_paths: list[str], max_chars_per_file: int = 16000) -> str:
+def _read_context_files(repo_dir: Path, file_paths: list[str], max_chars_per_file: int = 55000) -> str:
     sections: list[str] = []
     for fp in file_paths:
         full = repo_dir / fp
@@ -133,7 +133,13 @@ Return JSON:
         payload = _extract_json_object(resp.text)
         instruction_md = payload["instruction_md"].strip() + "\n"
         edits = [SearchReplaceEdit.model_validate(e) for e in payload.get("edits", [])]
-        test_files = [NewFileSpec.model_validate(t) for t in payload.get("test_files", [])]
+        raw_tests = [NewFileSpec.model_validate(t) for t in payload.get("test_files", [])]
+        test_files = [
+            t for t in raw_tests
+            if not t.file_path.endswith("conftest.py") and not t.file_path.startswith("conftest")
+        ]
+        if not test_files:
+            test_files = [NewFileSpec(file_path=suggested_test_path, content=raw_tests[0].content)] if raw_tests else []
 
         wt = work_dir / f"synth_{proposal.slug}_try{attempt}"
         create_worktree(base_repo_dir, wt, scan.base_commit)

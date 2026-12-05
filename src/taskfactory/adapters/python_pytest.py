@@ -164,16 +164,15 @@ class PythonPytestAdapter(RepoAdapter):
         test_targets: list[str] | None = None,
         timeout_sec: int = 120,
     ) -> TestRunResult:
+        work_dir = work_dir.resolve()
         env = os.environ.copy()
         env["PYTHONDONTWRITEBYTECODE"] = "1"
-        python_paths = [str(work_dir)]
-        if (work_dir / "src").exists():
-            python_paths.insert(0, str(work_dir / "src"))
+        python_paths = [str(work_dir / "src")] if (work_dir / "src").exists() else [str(work_dir)]
         if env.get("PYTHONPATH"):
             python_paths.append(env["PYTHONPATH"])
         env["PYTHONPATH"] = os.pathsep.join(python_paths)
 
-        cmd = [sys.executable, "-m", "pytest", "-v", "--tb=short", "-rN"]
+        cmd = [sys.executable, "-m", "pytest", "-v", "--tb=short", "-rN", f"--rootdir={work_dir}"]
         if test_targets:
             cmd.extend(test_targets)
 

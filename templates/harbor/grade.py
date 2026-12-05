@@ -95,9 +95,9 @@ def write_reward(reward_path: Path, score: float) -> None:
 
 
 def main() -> int:
-    app_dir = Path(os.environ.get("APP_DIR", "/app"))
-    tests_dir = Path(os.environ.get("TESTS_DIR", "/tests"))
-    reward_path = Path(os.environ.get("REWARD_PATH", "/logs/verifier/reward.txt"))
+    app_dir = Path(os.environ.get("APP_DIR", "/app")).resolve()
+    tests_dir = Path(os.environ.get("TESTS_DIR", "/tests")).resolve()
+    reward_path = Path(os.environ.get("REWARD_PATH", "/logs/verifier/reward.txt")).resolve()
     patch_file = Path(os.environ.get("AGENT_PATCH_PATH", "/logs/artifacts/agent.patch"))
 
     grading_cfg = json.loads((tests_dir / "grading.json").read_text(encoding="utf-8"))

@@ -87,9 +87,11 @@ Demonstrates both **Python (`pytest`)** and **TypeScript (`vitest`)** passing `4
 | `adversarial_cheats (6 exploits)` | CHEATER | 0/4 | **0.0%** |
 
 ### Live Synthesis on `pallets/click` (`runs/click_live/SCORECARD.md`)
-- **`numeric-range-finite-validation`** (`medium`): `1f/34L`, **19/19 (100%)** mutant kill, **8/8** exploits blocked, **17/17 (auto-patched)** blind spec — **ACCEPTED**
-- **`progressbar-lifecycle-callbacks`** (`medium`, multi-file): `2f/26L`, **9/9 (100%)** mutant kill, **8/8** exploits blocked, **12/12 (auto-patched)** blind spec — **ACCEPTED**
-- **`helpformatter-bullet-list`** (`easy`): `1f/71L` — **REJECTED** automatically by Diff Locality Gate (`> 2f/40L`)
+Validated against **all 583 upstream `pallets/click` baseline tests**, **official `harbor 0.28.0 lint` (0 findings)**, and live `deepseek-v4-flash` evaluation:
+- **`enum-param-type`** (`medium`): `1f/70L`, **583/583** regression pass, **19/20 (95%)** mutant kill, **8/8** exploits blocked, **18/18** blind spec — **ACCEPTED**
+- **`progressbar-elapsed`** (`medium`, multi-file): `2f/20L`, **583/583** regression pass, **6/7 (86%)** mutant kill, **8/8** exploits blocked — **ACCEPTED**
+- **`duplicate-param-validation`** (`medium`): `1f/46L` — **REJECTED** automatically by upstream regression guard (`baseline_regression_failed`)
+- **Live Model Discrimination:** `Oracle` **100.0%** (`2/2`) · `deepseek-v4-flash` **50.0%** (`1/2`) · `Adversarial Cheats (6 exploits)` **0.0%** (`0/2`)
 
 ---
 

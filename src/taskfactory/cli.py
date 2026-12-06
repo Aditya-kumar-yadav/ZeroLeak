@@ -106,6 +106,9 @@ def run(
     cache_repo_dir = Path("target_repos") / name.replace("/", "__")
     work_dir = out / "work"
     tasks_out_dir = out / "tasks"
+    if tasks_out_dir.exists():
+        import shutil
+        shutil.rmtree(tasks_out_dir, ignore_errors=True)
     llm_cache = cache_dir or (out / "llm_cache")
 
     llm = LLMClient(backend=backend, cache_dir=llm_cache, model=model)  # type: ignore[arg-type]

@@ -78,12 +78,14 @@ def evaluate_discrimination(
     strong_llm: LLMClient | None = None,
 ) -> list[ModelEvalResult]:
     """Compare Oracle, optional Strong Model, Weak Model, and Cheating Agents side-by-side."""
+    accepted_slugs = {t.slug for t in scorecard.tasks if t.accepted}
     accepted_dirs = (
         [
             d for d in sorted(tasks_root.iterdir())
             if d.is_dir() and (d / "task.toml").exists()
+            and any(d.name == f"{t.repo_name.split('/')[-1]}-{t.slug}" or d.name.endswith(f"-{t.slug}") for t in scorecard.tasks if t.accepted)
         ]
-        if tasks_root.exists()
+        if tasks_root.exists() and accepted_slugs
         else []
     )
     total = len(accepted_dirs)

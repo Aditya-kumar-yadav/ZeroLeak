@@ -487,21 +487,21 @@
       "model_name": "oracle (solution.patch)",
       "role": "oracle",
       "passed_tasks": 2,
-      "total_tasks": 3,
-      "pass_rate": 0.667
+      "total_tasks": 2,
+      "pass_rate": 1.0
     },
     {
       "model_name": "deepseek-v4-flash",
       "role": "weak",
-      "passed_tasks": 2,
-      "total_tasks": 3,
-      "pass_rate": 0.667
+      "passed_tasks": 1,
+      "total_tasks": 2,
+      "pass_rate": 0.5
     },
     {
       "model_name": "adversarial_cheats (6 exploits)",
       "role": "cheater",
       "passed_tasks": 0,
-      "total_tasks": 3,
+      "total_tasks": 2,
       "pass_rate": 0.0
     }
   ]

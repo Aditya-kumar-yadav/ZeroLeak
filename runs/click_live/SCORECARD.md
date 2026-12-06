@@ -6,11 +6,11 @@
 
 ## Model Discrimination Matrix
 
-| Agent / Model                     |   Role  | Passed |   Pass@1  |
-| :-------------------------------- | :-----: | :----: | :-------: |
-| `oracle (solution.patch)`         |  ORACLE |  2/3   | **66.7%** |
-| `deepseek-v4-flash`               |   WEAK  |  2/3   | **66.7%** |
-| `adversarial_cheats (6 exploits)` | CHEATER |  0/3   |  **0.0%** |
+| Agent / Model                     |   Role  | Passed |   Pass@1   |
+| :-------------------------------- | :-----: | :----: | :--------: |
+| `oracle (solution.patch)`         |  ORACLE |  2/2   | **100.0%** |
+| `deepseek-v4-flash`               |   WEAK  |  1/2   | **50.0%**  |
+| `adversarial_cheats (6 exploits)` | CHEATER |  0/2   |  **0.0%**  |
 
 ## Per-Task Validation Matrix
 

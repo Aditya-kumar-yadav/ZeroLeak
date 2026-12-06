@@ -1,5 +1,6 @@
 .venv/
 .venv_harbor/
+.venv_ppt/
 .env
 __pycache__/
 *.py[cod]

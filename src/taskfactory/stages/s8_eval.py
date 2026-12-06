@@ -75,13 +75,17 @@ def evaluate_discrimination(
     base_repo_dirs: dict[str, Path],
     work_dir: Path,
     weak_llm: LLMClient,
-    strong_llm: LLMClient,
+    strong_llm: LLMClient | None = None,
 ) -> list[ModelEvalResult]:
-    """Compare Oracle, Strong Model, Weak Model, and Cheating Agents side-by-side."""
-    accepted_dirs = [
-        d for d in sorted(tasks_root.iterdir())
-        if d.is_dir() and (d / "task.toml").exists()
-    ]
+    """Compare Oracle, optional Strong Model, Weak Model, and Cheating Agents side-by-side."""
+    accepted_dirs = (
+        [
+            d for d in sorted(tasks_root.iterdir())
+            if d.is_dir() and (d / "task.toml").exists()
+        ]
+        if tasks_root.exists()
+        else []
+    )
     total = len(accepted_dirs)
     oracle_passed = sum(1 for t in scorecard.tasks if t.accepted and all(r == 1.0 for r in t.oracle_rewards))
     cheat_passed = sum(
@@ -97,7 +101,12 @@ def evaluate_discrimination(
             total_tasks=total,
             pass_rate=round(oracle_passed / total, 3) if total else 0.0,
         ),
-        _evaluate_blind_llm(strong_llm.model, "strong", strong_llm, accepted_dirs, base_repo_dirs, work_dir),
+    ]
+    if strong_llm is not None:
+        results.append(
+            _evaluate_blind_llm(strong_llm.model, "strong", strong_llm, accepted_dirs, base_repo_dirs, work_dir)
+        )
+    results.extend([
         _evaluate_blind_llm(weak_llm.model, "weak", weak_llm, accepted_dirs, base_repo_dirs, work_dir),
         ModelEvalResult(
             model_name="adversarial_cheats (6 exploits)",
@@ -106,6 +115,6 @@ def evaluate_discrimination(
             total_tasks=total,
             pass_rate=round(cheat_passed / total, 3) if total else 0.0,
         ),
-    ]
+    ])
     scorecard.model_evals = results
     return results

@@ -88,10 +88,15 @@ def remove_worktree(base_repo: Path, worktree_dir: Path) -> None:
         shutil.rmtree(worktree_dir, ignore_errors=True)
 
 
-def git_diff(repo_dir: Path, base_commit: str = "HEAD") -> str:
-    """Stage untracked changes transiently? No—caller adds paths or uses tracked diff."""
-    _run_git(["add", "-N", "."], cwd=repo_dir, check=False)
-    proc = _run_git(["diff", "--binary", base_commit], cwd=repo_dir)
+def git_diff(repo_dir: Path, base_commit: str = "HEAD", paths: list[str] | None = None) -> str:
+    """Compute unified diff restricted to target paths when provided (ignoring untracked lockfiles/caches)."""
+    if paths:
+        unique_paths = sorted(set(paths))
+        _run_git(["add", "-N", "--", *unique_paths], cwd=repo_dir, check=False)
+        proc = _run_git(["diff", "--binary", base_commit, "--", *unique_paths], cwd=repo_dir)
+    else:
+        _run_git(["add", "-N", "."], cwd=repo_dir, check=False)
+        proc = _run_git(["diff", "--binary", base_commit], cwd=repo_dir)
     return proc.stdout.replace("\r\n", "\n")
 
 

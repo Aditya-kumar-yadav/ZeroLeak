@@ -10,7 +10,7 @@ import tomllib
 from pathlib import Path
 
 from taskfactory.adapters.base import RepoAdapter
-from taskfactory.config import PROTECTED_TAMPER_PATHS, TEMPLATES_DIR
+from taskfactory.config import PROJECT_ROOT, PROTECTED_TAMPER_PATHS, TEMPLATES_DIR
 from taskfactory.models import RepoScan, SynthesizedTask, TaskValidationReport
 
 
@@ -58,8 +58,14 @@ def validate_harbor_package(task_dir: Path) -> tuple[bool, str]:
         if b"\r\n" in raw:
             return False, f"CRLF line endings detected in {sh_file.name}"
 
-    if shutil.which("harbor"):
-        proc = subprocess.run(["harbor", "lint", str(task_dir)], capture_output=True, text=True)
+    harbor_bin = shutil.which("harbor")
+    if not harbor_bin:
+        local_harbor = PROJECT_ROOT / ".venv_harbor" / ("Scripts/harbor.exe" if shutil.which("cmd") else "bin/harbor")
+        if local_harbor.exists():
+            harbor_bin = str(local_harbor)
+
+    if harbor_bin:
+        proc = subprocess.run([harbor_bin, "lint", str(task_dir)], capture_output=True, text=True)
         if proc.returncode != 0:
             return False, f"harbor lint failed: {proc.stdout}\n{proc.stderr}"
         return True, "harbor lint passed (0 findings)"

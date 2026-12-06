@@ -162,7 +162,15 @@ def main() -> int:
 
     if regression_targets:
         if language == "python":
-            reg_cmd = [sys.executable, "-m", "pytest", "-q", *regression_targets]
+            reg_cmd = [
+                sys.executable,
+                "-m",
+                "pytest",
+                "-q",
+                "-W",
+                "ignore::pytest.PytestRemovedIn10Warning",
+                *regression_targets,
+            ]
         else:
             reg_cmd = ["npx", "--no-install", "vitest", "run", *vitest_cfg, *regression_targets]
         reg = subprocess.run(reg_cmd, cwd=str(app_dir), env=env, shell=(os.name == "nt" and language != "python"))
@@ -179,7 +187,16 @@ def main() -> int:
         shutil.copy2(src_file, dst_file)
 
     if language == "python":
-        feat_cmd = [sys.executable, "-m", "pytest", "-v", "--tb=short", *feature_files]
+        feat_cmd = [
+            sys.executable,
+            "-m",
+            "pytest",
+            "-v",
+            "--tb=short",
+            "-W",
+            "ignore::pytest.PytestRemovedIn10Warning",
+            *feature_files,
+        ]
         proc = subprocess.run(feat_cmd, cwd=str(app_dir), env=env, capture_output=True, text=True)
         passed = len(re.findall(r"\sPASSED\b", proc.stdout))
         failed = len(re.findall(r"\s(?:FAILED|ERROR)\b", proc.stdout))

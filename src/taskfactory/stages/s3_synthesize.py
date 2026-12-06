@@ -62,13 +62,43 @@ def _extract_json_object(raw: str) -> dict:
     return json.loads(cleaned)
 
 
-def _read_context_files(repo_dir: Path, file_paths: list[str], max_chars_per_file: int = 55000) -> str:
+def _read_context_files(
+    repo_dir: Path,
+    file_paths: list[str],
+    max_chars_per_file: int = 55000,
+    query_text: str = "",
+) -> str:
     sections: list[str] = []
+    keywords = {
+        tok
+        for tok in re.findall(r"[A-Za-z_][A-Za-z0-9_]{3,}", query_text)
+        if tok.lower() not in {"with", "from", "that", "this", "should", "must", "return", "error", "value"}
+    }
+
     for fp in file_paths:
         full = repo_dir / fp
-        if full.exists():
-            txt = full.read_text(encoding="utf-8", errors="replace")[:max_chars_per_file]
-            sections.append(f"### FILE: {fp}\n```\n{txt}\n```")
+        if not full.exists():
+            continue
+        raw = full.read_text(encoding="utf-8", errors="replace")
+        if len(raw) <= max_chars_per_file or not keywords:
+            txt = raw[:max_chars_per_file]
+        else:
+            # Smart symbol-window slicing for huge files (e.g. zod/src/types.ts ~120KB)
+            lines = raw.splitlines()
+            keep_ranges: list[tuple[int, int]] = [(0, min(80, len(lines)))]
+            for idx, ln in enumerate(lines):
+                if any(kw in ln for kw in keywords):
+                    keep_ranges.append((max(0, idx - 40), min(len(lines), idx + 120)))
+            # Merge overlapping ranges
+            merged: list[list[int]] = []
+            for s, e in sorted(keep_ranges):
+                if not merged or s > merged[-1][1] + 5:
+                    merged.append([s, e])
+                else:
+                    merged[-1][1] = max(merged[-1][1], e)
+            chunks = [f"# ... lines {s + 1}-{e} ...\n" + "\n".join(lines[s:e]) for s, e in merged]
+            txt = "\n\n".join(chunks)[:max_chars_per_file]
+        sections.append(f"### FILE: {fp}\n```\n{txt}\n```")
     return "\n\n".join(sections)
 
 
@@ -89,7 +119,8 @@ def synthesize_task(
     max_repairs: int = DEFAULT_MAX_REPAIR_ATTEMPTS,
 ) -> SynthesizedTask:
     """Synthesize instruction, reference patch, and feature tests with bounded repair."""
-    context_blob = _read_context_files(base_repo_dir, proposal.target_files)
+    query_hint = f"{proposal.title} {proposal.rationale} {' '.join(proposal.requirements)}"
+    context_blob = _read_context_files(base_repo_dir, proposal.target_files, query_text=query_hint)
     suggested_test_path = _default_test_path(scan, proposal.slug)
 
     base_prompt = f"""Target repo: {scan.repo_name} ({scan.language.value}, {scan.test_runner})
@@ -151,8 +182,8 @@ Return JSON:
                 repair_feedback = last_error
                 continue
 
-            # Compute source-only diff before writing hidden tests
-            solution_patch = git_diff(wt, scan.base_commit)
+            # Compute source-only diff scoped strictly to edited paths (ignores untracked lockfiles/caches)
+            solution_patch = git_diff(wt, scan.base_commit, paths=[e.file_path for e in edits])
             if not solution_patch.strip():
                 last_error = "Reference edits produced an empty patch."
                 repair_feedback = last_error
@@ -184,3 +215,36 @@ Return JSON:
             remove_worktree(base_repo_dir, wt)
 
     raise RuntimeError(f"Synthesis failed for {proposal.slug} after {max_repairs + 1} attempts: {last_error}")
+
+
+def strengthen_tests_for_mutants(
+    task: SynthesizedTask,
+    surviving_descriptions: list[str],
+    llm: LLMClient,
+) -> SynthesizedTask:
+    """Ask LLM once to add edge-case assertions killing surviving AST mutants without altering solution_patch."""
+    test_blobs = "\n\n".join(f"### {tf.file_path}\n```\n{tf.content}\n```" for tf in task.test_files)
+    mut_list = "\n".join(f"- {d}" for d in surviving_descriptions[:10])
+    prompt = f"""These AST mutants in the reference solution SURVIVED the current feature tests:
+{mut_list}
+
+Reference patch:
+```diff
+{task.solution_patch}
+```
+
+Current tests:
+{test_blobs}
+
+Return updated `test_files` with stronger assertions covering the missing boundary/error cases (do NOT break existing assertions):
+{{"test_files": [{{"file_path": "{task.test_files[0].file_path}", "content": "full updated test file"}}]}}"""
+    resp = llm.complete(SYSTEM_PROMPT, prompt, tag=f"mut_strengthen_{task.proposal.slug}")
+    payload = _extract_json_object(resp.text)
+    raw_tests = [NewFileSpec.model_validate(t) for t in payload.get("test_files", [])]
+    filtered = [
+        t for t in raw_tests
+        if not t.file_path.endswith("conftest.py") and not t.file_path.startswith("conftest")
+    ]
+    if not filtered:
+        return task
+    return task.model_copy(update={"test_files": filtered})

@@ -17,7 +17,7 @@ from taskfactory.models import FunnelStats, Language, RepoScan, TaskValidationRe
 from taskfactory.reporting import build_scorecard, print_rich_scorecard, render_scorecard_markdown, write_reports
 from taskfactory.stages.s1_scan import scan_from_preset, scan_repository
 from taskfactory.stages.s2_plan import plan_proposals
-from taskfactory.stages.s3_synthesize import synthesize_task
+from taskfactory.stages.s3_synthesize import strengthen_tests_for_mutants, synthesize_task
 from taskfactory.stages.s4_validate import validate_task
 from taskfactory.stages.s5_package import package_harbor_task
 from taskfactory.stages.s6_adversarial import run_adversarial_suite
@@ -90,7 +90,8 @@ def run(
     ref: Optional[str] = typer.Option(None),
     commit: Optional[str] = typer.Option(None),
     language: Optional[Language] = typer.Option(None),
-    tasks: int = typer.Option(3, help="Number of tasks to target"),
+    tasks: int = typer.Option(3, help="Target number of ACCEPTED tasks"),
+    candidates: Optional[int] = typer.Option(None, help="Max candidate proposals to generate (defaults to tasks)"),
     backend: str = typer.Option("replay", help="replay | manual | anthropic | openai"),
     model: Optional[str] = typer.Option(None),
     cache_dir: Optional[Path] = typer.Option(None),
@@ -129,7 +130,8 @@ def run(
         scan_file.write_text(repo_scan.model_dump_json(indent=2), encoding="utf-8")
 
     adapter = get_adapter(language=repo_scan.language, repo_dir=cache_repo_dir)
-    proposals, total_proposed = plan_proposals(repo_scan, llm, count=tasks)
+    pool_size = candidates if candidates and candidates >= tasks else tasks
+    proposals, total_proposed = plan_proposals(repo_scan, llm, count=pool_size)
     (out / "proposals.json").write_text(
         json.dumps([p.model_dump() for p in proposals], indent=2), encoding="utf-8"
     )
@@ -138,6 +140,8 @@ def run(
     reports: list[TaskValidationReport] = []
 
     for prop in proposals:
+        if funnel.accepted >= tasks:
+            break
         console.rule(f"[bold cyan]Task: {prop.slug}[/bold cyan]")
         try:
             synth = synthesize_task(prop, cache_repo_dir, repo_scan, adapter, llm, work_dir)
@@ -164,6 +168,31 @@ def run(
             mutation_threshold=mutation_threshold,
             run_regression=not skip_baseline,
         )
+        if (
+            not rep.accepted
+            and rep.mutation
+            and (rep.rejection_reason or "").startswith("mutation_kill_rate_below_threshold")
+            and llm.backend != "replay"
+        ):
+            survivors = [
+                f"{m.file_path}:{m.line} ({m.operator}: {m.description})"
+                for m in rep.mutation.outcomes
+                if m.status == "survived"
+            ]
+            strengthened = strengthen_tests_for_mutants(synth, survivors, llm)
+            if strengthened.test_files != synth.test_files:
+                rep2 = validate_task(
+                    strengthened,
+                    cache_repo_dir,
+                    repo_scan,
+                    adapter,
+                    work_dir,
+                    mutation_threshold=mutation_threshold,
+                    run_regression=not skip_baseline,
+                )
+                if rep2.accepted or (rep2.mutation and rep2.mutation.kill_rate > rep.mutation.kill_rate):
+                    synth = strengthened
+                    rep = rep2
         if rep.fail_to_pass_runs >= 3:
             funnel.f2p_passed += 1
         if rep.regression_passed:
@@ -221,7 +250,11 @@ def eval_models(
     base_repo_dirs = {r: Path("target_repos") / r.replace("/", "__") for r in sc.repos}
     llm_cache = run_dir / "llm_cache"
     weak_llm = LLMClient(backend=weak_backend, cache_dir=llm_cache, model=weak_model)  # type: ignore[arg-type]
-    strong_llm = LLMClient(backend=strong_backend, cache_dir=llm_cache, model=strong_model)  # type: ignore[arg-type]
+    strong_llm = (
+        None
+        if strong_backend.lower() in ("none", "")
+        else LLMClient(backend=strong_backend, cache_dir=llm_cache, model=strong_model)  # type: ignore[arg-type]
+    )
     evaluate_discrimination(sc, run_dir / "tasks", base_repo_dirs, run_dir / "work", weak_llm, strong_llm)
     write_reports(run_dir, sc)
     print_rich_scorecard(console, sc)

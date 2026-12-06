@@ -172,7 +172,17 @@ class PythonPytestAdapter(RepoAdapter):
             python_paths.append(env["PYTHONPATH"])
         env["PYTHONPATH"] = os.pathsep.join(python_paths)
 
-        cmd = [sys.executable, "-m", "pytest", "-v", "--tb=short", "-rN", f"--rootdir={work_dir}"]
+        cmd = [
+            sys.executable,
+            "-m",
+            "pytest",
+            "-v",
+            "--tb=short",
+            "-rN",
+            "-W",
+            "ignore::pytest.PytestRemovedIn10Warning",
+            f"--rootdir={work_dir}",
+        ]
         if test_targets:
             cmd.extend(test_targets)
 
@@ -223,7 +233,7 @@ class PythonPytestAdapter(RepoAdapter):
     def _parse_pytest_verbose(output: str) -> tuple[list[str], list[str]]:
         passed_ids: list[str] = []
         failed_ids: list[str] = []
-        pattern = re.compile(r"^([^\s]+::[^\s]+)\s+(PASSED|FAILED|ERROR)\b")
+        pattern = re.compile(r"^(\S+::.+?)\s+(PASSED|FAILED|ERROR)\b")
         for line in output.splitlines():
             m = pattern.match(line.strip())
             if not m:
@@ -386,6 +396,6 @@ class PythonPytestAdapter(RepoAdapter):
             f"RUN git init -q /app && cd /app && git remote add origin {repo_url} \\\n"
             f"    && git fetch --depth 1 origin {base_commit} && git checkout -q FETCH_HEAD \\\n"
             "    && git reflog expire --expire=now --all && git gc --prune=now -q\n"
-            "RUN pip install --no-cache-dir -e . pytest\n"
+            "RUN pip install --no-cache-dir -e . pytest==8.3.5\n"
             "ENV PYTHONDONTWRITEBYTECODE=1\n"
         )

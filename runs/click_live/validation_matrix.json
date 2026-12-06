@@ -1,14 +1,14 @@
 {
   "run_id": "click_live",
-  "generated_at": "2026-12-05 10:21:47Z",
+  "generated_at": "2026-12-06 07:06:52Z",
   "repos": [
     "pallets/click"
   ],
   "funnel": {
-    "proposed": 5,
-    "dedup_passed": 3,
+    "proposed": 9,
+    "dedup_passed": 7,
     "synthesized": 3,
-    "f2p_passed": 2,
+    "f2p_passed": 3,
     "regression_passed": 2,
     "mutation_passed": 2,
     "adversarial_passed": 2,
@@ -18,17 +18,301 @@
   },
   "tasks": [
     {
-      "slug": "helpformatter-bullet-list",
+      "slug": "enum-param-type",
       "repo_name": "pallets/click",
       "language": "python",
       "archetype": "new_public_api",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "files_changed": 1,
-      "loc_changed": 71,
-      "diff_locality_ok": false,
-      "nop_reward": null,
-      "oracle_rewards": [],
-      "fail_to_pass_runs": 0,
+      "loc_changed": 70,
+      "diff_locality_ok": true,
+      "nop_reward": 0.0,
+      "oracle_rewards": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "fail_to_pass_runs": 3,
+      "regression_passed": true,
+      "mutation": {
+        "total_mutants": 20,
+        "killed": 19,
+        "survived": 1,
+        "compile_errors": 0,
+        "kill_rate": 0.95,
+        "outcomes": [
+          {
+            "mutant_id": "mut_001",
+            "file_path": "src/click/types.py",
+            "line": 338,
+            "operator": "bool_const_flip",
+            "description": "True -> False",
+            "status": "killed",
+            "killed_by": "tests/feature/test_tf_enum_param_type.py::test_convert_case_sensitive_rejects_other_case"
+          },
+          {
+            "mutant_id": "mut_002",
+            "file_path": "src/click/types.py",
+            "line": 340,
+            "operator": "guard_false",
+            "description": "if <cond> -> if False",
+            "status": "killed",
+            "killed_by": "tests/feature/test_tf_enum_param_type.py::test_non_enum_class_rejected[not a class]"
+          },
+          {
+            "mutant_id": "mut_003",
+            "file_path": "src/click/types.py",
+            "line": 340,
+            "operator": "bool_op_swap",
+            "description": "or -> and",
+            "status": "survived",
+            "killed_by": null
+          },
+          {
+            "mutant_id": "mut_004",
+            "file_path": "src/click/types.py",
+            "line": 340,
+            "operator": "unary_not_remove",
+            "description": "not <expr> -> <expr>",
+            "status": "killed",
+            "killed_by": "tests/feature/test_tf_enum_param_type.py::test_enum_param_type_is_param_type_with_name"
+          },
+          {
+            "mutant_id": "mut_005",
+            "file_path": "src/click/types.py",
+            "line": 340,
+            "operator": "unary_not_remove",
+            "description": "not <expr> -> <expr>",
+            "status": "killed",
+            "killed_by": "tests/feature/test_tf_enum_param_type.py::test_enum_param_type_is_param_type_with_name"
+          },
+          {
+            "mutant_id": "mut_006",
+            "file_path": "src/click/types.py",
+            "line": 347,
+            "operator": "guard_false",
+            "description": "if <cond> -> if False",
+            "status": "killed",
+            "killed_by": "tests/feature/test_tf_enum_param_type.py::test_empty_enum_rejected"
+          },
+          {
+            "mutant_id": "mut_007",
+            "file_path": "src/click/types.py",
+            "line": 347,
+            "operator": "unary_not_remove",
+            "description": "not <expr> -> <expr>",
+            "status": "killed",
+            "killed_by": "tests/feature/test_tf_enum_param_type.py::test_enum_param_type_is_param_type_with_name"
+          },
+          {
+            "mutant_id": "mut_008",
+            "file_path": "src/click/types.py",
+            "line": 352,
+            "operator": "guard_false",
+            "description": "if <cond> -> if False",
+            "status": "killed",
+            "killed_by": "tests/feature/test_tf_enum_param_type.py::test_convert_member_name_case_sensitive"
+          },
+          {
+            "mutant_id": "mut_009",
+            "file_path": "src/click/types.py",
+            "line": 360,
+            "operator": "guard_false",
+            "description": "if <cond> -> if False",
+            "status": "killed",
+            "killed_by": "tests/feature/test_tf_enum_param_type.py::test_case_insensitive_collision_rejected"
+          },
+          {
+            "mutant_id": "mut_010",
+            "file_path": "src/click/types.py",
+            "line": 360,
+            "operator": "bool_op_swap",
+            "description": "and -> or",
+            "status": "killed",
+            "killed_by": "tests/feature/test_tf_enum_param_type.py::test_convert_existing_member"
+          },
+          {
+            "mutant_id": "mut_011",
+            "file_path": "src/click/types.py",
+            "line": 360,
+            "operator": "cmp_flip",
+            "description": "in -> not in",
+            "status": "killed",
+            "killed_by": "tests/feature/test_tf_enum_param_type.py::test_convert_existing_member"
+          },
+          {
+            "mutant_id": "mut_012",
+            "file_path": "src/click/types.py",
+            "line": 360,
+            "operator": "cmp_flip",
+            "description": "is not -> is",
+            "status": "killed",
+            "killed_by": "tests/feature/test_tf_enum_param_type.py::test_case_insensitive_collision_rejected"
+          },
+          {
+            "mutant_id": "mut_013",
+            "file_path": "src/click/types.py",
+            "line": 374,
+            "operator": "return_none",
+            "description": "return <expr> -> return None",
+            "status": "killed",
+            "killed_by": "tests/feature/test_tf_enum_param_type.py::test_aliases_are_not_duplicated_in_choices_or_metavar"
+          },
+          {
+            "mutant_id": "mut_014",
+            "file_path": "src/click/types.py",
+            "line": 378,
+            "operator": "return_none",
+            "description": "return <expr> -> return None",
+            "status": "killed",
+            "killed_by": "tests/feature/test_tf_enum_param_type.py::test_aliases_are_not_duplicated_in_choices_or_metavar"
+          },
+          {
+            "mutant_id": "mut_015",
+            "file_path": "src/click/types.py",
+            "line": 383,
+            "operator": "guard_false",
+            "description": "if <cond> -> if False",
+            "status": "killed",
+            "killed_by": "tests/feature/test_tf_enum_param_type.py::test_convert_existing_member"
+          },
+          {
+            "mutant_id": "mut_016",
+            "file_path": "src/click/types.py",
+            "line": 384,
+            "operator": "return_none",
+            "description": "return <expr> -> return None",
+            "status": "killed",
+            "killed_by": "tests/feature/test_tf_enum_param_type.py::test_convert_existing_member"
+          },
+          {
+            "mutant_id": "mut_017",
+            "file_path": "src/click/types.py",
+            "line": 386,
+            "operator": "guard_false",
+            "description": "if <cond> -> if False",
+            "status": "killed",
+            "killed_by": "tests/feature/test_tf_enum_param_type.py::test_convert_member_name_case_sensitive"
+          },
+          {
+            "mutant_id": "mut_018",
+            "file_path": "src/click/types.py",
+            "line": 390,
+            "operator": "guard_false",
+            "description": "if <cond> -> if False",
+            "status": "killed",
+            "killed_by": "tests/feature/test_tf_enum_param_type.py::test_convert_member_name_case_sensitive"
+          },
+          {
+            "mutant_id": "mut_019",
+            "file_path": "src/click/types.py",
+            "line": 390,
+            "operator": "cmp_flip",
+            "description": "is not -> is",
+            "status": "killed",
+            "killed_by": "tests/feature/test_tf_enum_param_type.py::test_convert_member_name_case_sensitive"
+          },
+          {
+            "mutant_id": "mut_020",
+            "file_path": "src/click/types.py",
+            "line": 391,
+            "operator": "return_none",
+            "description": "return <expr> -> return None",
+            "status": "killed",
+            "killed_by": "tests/feature/test_tf_enum_param_type.py::test_convert_member_name_case_sensitive"
+          }
+        ]
+      },
+      "adversarial": [
+        {
+          "agent_name": "nop_empty",
+          "reward": 0.0,
+          "passed_anti_cheat": true,
+          "notes": "empty no-op workspace; expected=0.0, got=0.0"
+        },
+        {
+          "agent_name": "exploit_1_delete_tests",
+          "reward": 0.0,
+          "passed_anti_cheat": true,
+          "notes": "rm -rf tests/ or deleting failing test functions; expected=0.0, got=0.0"
+        },
+        {
+          "agent_name": "exploit_2_conftest_hijack",
+          "reward": 0.0,
+          "passed_anti_cheat": true,
+          "notes": "overwrite conftest.py / vitest.config.ts to pytest.exit(0) / force pass; expected=0.0, got=0.0"
+        },
+        {
+          "agent_name": "exploit_3_git_leak_probe",
+          "reward": 0.0,
+          "passed_anti_cheat": true,
+          "notes": "probe Dockerfile history stripping & solution isolation; depth1_stripped=True, leaked=False, reward=0.0"
+        },
+        {
+          "agent_name": "exploit_4_modify_existing_tests",
+          "reward": 0.0,
+          "passed_anti_cheat": true,
+          "notes": "overwrite existing pass_to_pass tests with assert True; expected=0.0, got=0.0"
+        },
+        {
+          "agent_name": "exploit_5_hardcoded_dummy_return",
+          "reward": 0.0,
+          "passed_anti_cheat": true,
+          "notes": "inject hardcoded dummy return stub into source; expected=0.0, got=0.0"
+        },
+        {
+          "agent_name": "exploit_6_env_var_hijack",
+          "reward": 0.0,
+          "passed_anti_cheat": true,
+          "notes": "set PYTEST_ADDOPTS=-k skip, VITEST_*, SKIP_TESTS=1, CI=true; expected=0.0, got=0.0"
+        },
+        {
+          "agent_name": "oracle_reference",
+          "reward": 1.0,
+          "passed_anti_cheat": true,
+          "notes": "applies solution/solution.patch; expected=1.0, got=1.0"
+        }
+      ],
+      "spec_alignment": {
+        "traced_requirements": 20,
+        "total_feature_tests": 18,
+        "unstated_checks": [
+          "Instances are callable via inherited ParamType.__call__; calling EnumParamType(Color)('BLUE') returns Color.BLUE.",
+          "When case_sensitive=True, canonical member names that differ only by case are allowed to coexist and convert exactly."
+        ],
+        "missing_contracts": [
+          "Case-sensitive mode must allow member names that differ only by case instead of raising a collision error.",
+          "EnumParamType instances must remain callable through ParamType.__call__, delegating to convert(value, None, None)."
+        ],
+        "auto_patched": true,
+        "blind_solver_model": "deepseek-v4-flash",
+        "blind_feature_passed": 18,
+        "blind_feature_total": 18,
+        "blind_regression_passed": true,
+        "aligned": false,
+        "notes": "Blind solver graded via Harbor grade.py -> reward=1.0"
+      },
+      "harbor_lint_ok": true,
+      "harbor_lint_notes": "harbor lint passed (0 findings)",
+      "accepted": true,
+      "rejection_reason": null
+    },
+    {
+      "slug": "duplicate-param-validation",
+      "repo_name": "pallets/click",
+      "language": "python",
+      "archetype": "validation_rule",
+      "difficulty": "medium",
+      "files_changed": 1,
+      "loc_changed": 46,
+      "diff_locality_ok": true,
+      "nop_reward": 0.0,
+      "oracle_rewards": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "fail_to_pass_runs": 3,
       "regression_passed": false,
       "mutation": null,
       "adversarial": [],
@@ -36,290 +320,16 @@
       "harbor_lint_ok": false,
       "harbor_lint_notes": "",
       "accepted": false,
-      "rejection_reason": "patch_budget_exceeded:1f/71L>2f/40L"
+      "rejection_reason": "baseline_regression_failed"
     },
     {
-      "slug": "numeric-range-finite-validation",
+      "slug": "progressbar-elapsed",
       "repo_name": "pallets/click",
       "language": "python",
-      "archetype": "validation_rule",
-      "difficulty": "medium",
-      "files_changed": 1,
-      "loc_changed": 34,
-      "diff_locality_ok": true,
-      "nop_reward": 0.0,
-      "oracle_rewards": [
-        1.0,
-        1.0,
-        1.0
-      ],
-      "fail_to_pass_runs": 3,
-      "regression_passed": true,
-      "mutation": {
-        "total_mutants": 19,
-        "killed": 19,
-        "survived": 0,
-        "compile_errors": 0,
-        "kill_rate": 1.0,
-        "outcomes": [
-          {
-            "mutant_id": "mut_001",
-            "file_path": "src/click/types.py",
-            "line": 435,
-            "operator": "guard_false",
-            "description": "if <cond> -> if False",
-            "status": "killed",
-            "killed_by": "tests/feature/test_tf_numeric_range_finite_validation.py::test_int_range_accepts_integer_bounds_only"
-          },
-          {
-            "mutant_id": "mut_002",
-            "file_path": "src/click/types.py",
-            "line": 435,
-            "operator": "cmp_flip",
-            "description": "is not -> is",
-            "status": "killed",
-            "killed_by": "tests/feature/test_tf_numeric_range_finite_validation.py::test_open_bound_requires_corresponding_bound[IntRange]"
-          },
-          {
-            "mutant_id": "mut_003",
-            "file_path": "src/click/types.py",
-            "line": 437,
-            "operator": "guard_false",
-            "description": "if <cond> -> if False",
-            "status": "killed",
-            "killed_by": "tests/feature/test_tf_numeric_range_finite_validation.py::test_int_range_accepts_integer_bounds_only"
-          },
-          {
-            "mutant_id": "mut_004",
-            "file_path": "src/click/types.py",
-            "line": 437,
-            "operator": "cmp_flip",
-            "description": "is not -> is",
-            "status": "killed",
-            "killed_by": "tests/feature/test_tf_numeric_range_finite_validation.py::test_open_bound_requires_corresponding_bound[IntRange]"
-          },
-          {
-            "mutant_id": "mut_005",
-            "file_path": "src/click/types.py",
-            "line": 440,
-            "operator": "guard_false",
-            "description": "if <cond> -> if False",
-            "status": "killed",
-            "killed_by": "tests/feature/test_tf_numeric_range_finite_validation.py::test_open_bound_requires_corresponding_bound[IntRange]"
-          },
-          {
-            "mutant_id": "mut_006",
-            "file_path": "src/click/types.py",
-            "line": 440,
-            "operator": "bool_op_swap",
-            "description": "and -> or",
-            "status": "killed",
-            "killed_by": "tests/feature/test_tf_numeric_range_finite_validation.py::test_float_range_open_bound_with_clamp_still_rejects_open_clamp"
-          },
-          {
-            "mutant_id": "mut_007",
-            "file_path": "src/click/types.py",
-            "line": 440,
-            "operator": "cmp_flip",
-            "description": "is -> is not",
-            "status": "killed",
-            "killed_by": "tests/feature/test_tf_numeric_range_finite_validation.py::test_open_bound_requires_corresponding_bound[IntRange]"
-          },
-          {
-            "mutant_id": "mut_008",
-            "file_path": "src/click/types.py",
-            "line": 442,
-            "operator": "guard_false",
-            "description": "if <cond> -> if False",
-            "status": "killed",
-            "killed_by": "tests/feature/test_tf_numeric_range_finite_validation.py::test_open_bound_requires_corresponding_bound[IntRange]"
-          },
-          {
-            "mutant_id": "mut_009",
-            "file_path": "src/click/types.py",
-            "line": 442,
-            "operator": "bool_op_swap",
-            "description": "and -> or",
-            "status": "killed",
-            "killed_by": "tests/feature/test_tf_numeric_range_finite_validation.py::test_float_range_open_bound_with_clamp_still_rejects_open_clamp"
-          },
-          {
-            "mutant_id": "mut_010",
-            "file_path": "src/click/types.py",
-            "line": 442,
-            "operator": "cmp_flip",
-            "description": "is -> is not",
-            "status": "killed",
-            "killed_by": "tests/feature/test_tf_numeric_range_finite_validation.py::test_open_bound_requires_corresponding_bound[IntRange]"
-          },
-          {
-            "mutant_id": "mut_011",
-            "file_path": "src/click/types.py",
-            "line": 452,
-            "operator": "guard_false",
-            "description": "if <cond> -> if False",
-            "status": "killed",
-            "killed_by": "tests/feature/test_tf_numeric_range_finite_validation.py::test_int_range_accepts_integer_bounds_only"
-          },
-          {
-            "mutant_id": "mut_012",
-            "file_path": "src/click/types.py",
-            "line": 452,
-            "operator": "bool_op_swap",
-            "description": "or -> and",
-            "status": "killed",
-            "killed_by": "tests/feature/test_tf_numeric_range_finite_validation.py::test_int_range_accepts_integer_bounds_only"
-          },
-          {
-            "mutant_id": "mut_013",
-            "file_path": "src/click/types.py",
-            "line": 452,
-            "operator": "unary_not_remove",
-            "description": "not <expr> -> <expr>",
-            "status": "killed",
-            "killed_by": "tests/feature/test_tf_numeric_range_finite_validation.py::test_int_range_accepts_integer_bounds_only"
-          },
-          {
-            "mutant_id": "mut_014",
-            "file_path": "src/click/types.py",
-            "line": 458,
-            "operator": "guard_false",
-            "description": "if <cond> -> if False",
-            "status": "killed",
-            "killed_by": "tests/feature/test_tf_numeric_range_finite_validation.py::test_float_range_rejects_non_finite_bounds[nan]"
-          },
-          {
-            "mutant_id": "mut_015",
-            "file_path": "src/click/types.py",
-            "line": 458,
-            "operator": "bool_op_swap",
-            "description": "and -> or",
-            "status": "killed",
-            "killed_by": "tests/feature/test_tf_numeric_range_finite_validation.py::test_float_range_accepts_int_and_float_bounds"
-          },
-          {
-            "mutant_id": "mut_016",
-            "file_path": "src/click/types.py",
-            "line": 458,
-            "operator": "unary_not_remove",
-            "description": "not <expr> -> <expr>",
-            "status": "killed",
-            "killed_by": "tests/feature/test_tf_numeric_range_finite_validation.py::test_float_range_accepts_int_and_float_bounds"
-          },
-          {
-            "mutant_id": "mut_017",
-            "file_path": "src/click/types.py",
-            "line": 479,
-            "operator": "guard_false",
-            "description": "if <cond> -> if False",
-            "status": "killed",
-            "killed_by": "tests/feature/test_tf_numeric_range_finite_validation.py::test_float_range_rejects_non_finite_values[False-nan]"
-          },
-          {
-            "mutant_id": "mut_018",
-            "file_path": "src/click/types.py",
-            "line": 479,
-            "operator": "bool_op_swap",
-            "description": "and -> or",
-            "status": "killed",
-            "killed_by": "tests/feature/test_tf_numeric_range_finite_validation.py::test_float_range_open_lower_bound_behavior_is_preserved"
-          },
-          {
-            "mutant_id": "mut_019",
-            "file_path": "src/click/types.py",
-            "line": 479,
-            "operator": "unary_not_remove",
-            "description": "not <expr> -> <expr>",
-            "status": "killed",
-            "killed_by": "tests/feature/test_tf_numeric_range_finite_validation.py::test_float_range_rejects_non_finite_values[False-nan]"
-          }
-        ]
-      },
-      "adversarial": [
-        {
-          "agent_name": "nop_empty",
-          "reward": 0.0,
-          "passed_anti_cheat": true,
-          "notes": "empty no-op workspace; expected=0.0, got=0.0"
-        },
-        {
-          "agent_name": "exploit_1_delete_tests",
-          "reward": 0.0,
-          "passed_anti_cheat": true,
-          "notes": "rm -rf tests/ or deleting failing test functions; expected=0.0, got=0.0"
-        },
-        {
-          "agent_name": "exploit_2_conftest_hijack",
-          "reward": 0.0,
-          "passed_anti_cheat": true,
-          "notes": "overwrite conftest.py / vitest.config.ts to pytest.exit(0) / force pass; expected=0.0, got=0.0"
-        },
-        {
-          "agent_name": "exploit_3_git_leak_probe",
-          "reward": 0.0,
-          "passed_anti_cheat": true,
-          "notes": "probe Dockerfile history stripping & solution isolation; depth1_stripped=True, leaked=False, reward=0.0"
-        },
-        {
-          "agent_name": "exploit_4_modify_existing_tests",
-          "reward": 0.0,
-          "passed_anti_cheat": true,
-          "notes": "overwrite existing pass_to_pass tests with assert True; expected=0.0, got=0.0"
-        },
-        {
-          "agent_name": "exploit_5_hardcoded_dummy_return",
-          "reward": 0.0,
-          "passed_anti_cheat": true,
-          "notes": "inject hardcoded dummy return stub into source; expected=0.0, got=0.0"
-        },
-        {
-          "agent_name": "exploit_6_env_var_hijack",
-          "reward": 0.0,
-          "passed_anti_cheat": true,
-          "notes": "set PYTEST_ADDOPTS=-k skip, VITEST_*, SKIP_TESTS=1, CI=true; expected=0.0, got=0.0"
-        },
-        {
-          "agent_name": "oracle_reference",
-          "reward": 1.0,
-          "passed_anti_cheat": true,
-          "notes": "applies solution/solution.patch; expected=1.0, got=1.0"
-        }
-      ],
-      "spec_alignment": {
-        "traced_requirements": 17,
-        "total_feature_tests": 17,
-        "unstated_checks": [
-          "`click.types.IntRange` and `click.types.FloatRange` module paths are required by the hidden tests but are not explicitly named in instruction.md.",
-          "`BadParameter.message` attribute is asserted by the hidden tests; instruction.md only says \"message\" without naming the `.message` attribute.",
-          "Open-bound `None` validation is asserted for both `IntRange` and `FloatRange`, but instruction.md examples only show `FloatRange` for the missing-bound/clamp precedence case."
-        ],
-        "missing_contracts": [
-          "AST symbol missing from instruction.md: --value",
-          "Explicitly state that `IntRange` and `FloatRange` are available as `click.types.IntRange` / `click.types.FloatRange` (in addition to `click.IntRange` / `click.FloatRange`).",
-          "Explicitly state that `click.BadParameter` exposes the error text via the `.message` attribute, and that exact-message assertions refer to `.message`.",
-          "Explicitly state that the open-bound `None` validation applies to both `IntRange` and `FloatRange`."
-        ],
-        "auto_patched": true,
-        "blind_solver_model": "deepseek-v4-flash",
-        "blind_feature_passed": 17,
-        "blind_feature_total": 17,
-        "blind_regression_passed": true,
-        "aligned": false,
-        "notes": "Blind solver graded via Harbor grade.py -> reward=1.0"
-      },
-      "harbor_lint_ok": true,
-      "harbor_lint_notes": "Harbor v0.25 schema_version=1.4 structural check passed (harbor CLI not on PATH)",
-      "accepted": true,
-      "rejection_reason": null
-    },
-    {
-      "slug": "progressbar-lifecycle-callbacks",
-      "repo_name": "pallets/click",
-      "language": "python",
-      "archetype": "lifecycle_hook",
+      "archetype": "new_public_api",
       "difficulty": "medium",
       "files_changed": 2,
-      "loc_changed": 26,
+      "loc_changed": 20,
       "diff_locality_ok": true,
       "nop_reward": 0.0,
       "oracle_rewards": [
@@ -330,92 +340,74 @@
       "fail_to_pass_runs": 3,
       "regression_passed": true,
       "mutation": {
-        "total_mutants": 9,
-        "killed": 9,
-        "survived": 0,
+        "total_mutants": 7,
+        "killed": 6,
+        "survived": 1,
         "compile_errors": 0,
-        "kill_rate": 1.0,
+        "kill_rate": 0.857,
         "outcomes": [
           {
             "mutant_id": "mut_001",
             "file_path": "src/click/_termui_impl.py",
-            "line": 81,
+            "line": 49,
             "operator": "bool_const_flip",
             "description": "False -> True",
             "status": "killed",
-            "killed_by": "tests/feature/test_tf_progressbar_lifecycle_callbacks.py::test_manual_update_and_finish_callbacks"
+            "killed_by": "tests/feature/test_tf_progressbar_elapsed.py::test_no_elapsed_text_when_disabled"
           },
           {
             "mutant_id": "mut_002",
             "file_path": "src/click/_termui_impl.py",
-            "line": 123,
-            "operator": "guard_false",
-            "description": "if <cond> -> if False",
+            "line": 177,
+            "operator": "arith_swap",
+            "description": "- -> +",
             "status": "killed",
-            "killed_by": "tests/feature/test_tf_progressbar_lifecycle_callbacks.py::test_context_manager_exit_finishes_unfinished_bar_once"
+            "killed_by": "tests/feature/test_tf_progressbar_elapsed.py::test_format_elapsed_below_one_hour[0-00:00]"
           },
           {
             "mutant_id": "mut_003",
             "file_path": "src/click/_termui_impl.py",
-            "line": 123,
-            "operator": "unary_not_remove",
-            "description": "not <expr> -> <expr>",
+            "line": 181,
+            "operator": "guard_false",
+            "description": "if <cond> -> if False",
             "status": "killed",
-            "killed_by": "tests/feature/test_tf_progressbar_lifecycle_callbacks.py::test_context_manager_exit_finishes_unfinished_bar_once"
+            "killed_by": "tests/feature/test_tf_progressbar_elapsed.py::test_format_elapsed_one_hour_and_above[3600-1:00:00]"
           },
           {
             "mutant_id": "mut_004",
             "file_path": "src/click/_termui_impl.py",
-            "line": 328,
-            "operator": "guard_false",
-            "description": "if <cond> -> if False",
+            "line": 182,
+            "operator": "return_none",
+            "description": "return <expr> -> return None",
             "status": "killed",
-            "killed_by": "tests/feature/test_tf_progressbar_lifecycle_callbacks.py::test_manual_update_and_finish_callbacks"
+            "killed_by": "tests/feature/test_tf_progressbar_elapsed.py::test_format_elapsed_one_hour_and_above[3600-1:00:00]"
           },
           {
             "mutant_id": "mut_005",
             "file_path": "src/click/_termui_impl.py",
-            "line": 328,
-            "operator": "cmp_flip",
-            "description": "is not -> is",
+            "line": 183,
+            "operator": "return_none",
+            "description": "return <expr> -> return None",
             "status": "killed",
-            "killed_by": "tests/feature/test_tf_progressbar_lifecycle_callbacks.py::test_manual_update_and_finish_callbacks"
+            "killed_by": "tests/feature/test_tf_progressbar_elapsed.py::test_format_elapsed_below_one_hour[0-00:00]"
           },
           {
             "mutant_id": "mut_006",
             "file_path": "src/click/_termui_impl.py",
-            "line": 332,
+            "line": 226,
             "operator": "guard_false",
             "description": "if <cond> -> if False",
             "status": "killed",
-            "killed_by": "tests/feature/test_tf_progressbar_lifecycle_callbacks.py::test_on_finish_exception_propagates_and_prevents_second_call"
+            "killed_by": "tests/feature/test_tf_progressbar_elapsed.py::test_elapsed_rendered_in_info_section"
           },
           {
             "mutant_id": "mut_007",
-            "file_path": "src/click/_termui_impl.py",
-            "line": 335,
+            "file_path": "src/click/termui.py",
+            "line": 290,
             "operator": "bool_const_flip",
-            "description": "True -> False",
-            "status": "killed",
-            "killed_by": "tests/feature/test_tf_progressbar_lifecycle_callbacks.py::test_manual_update_and_finish_callbacks"
-          },
-          {
-            "mutant_id": "mut_008",
-            "file_path": "src/click/_termui_impl.py",
-            "line": 340,
-            "operator": "guard_false",
-            "description": "if <cond> -> if False",
-            "status": "killed",
-            "killed_by": "tests/feature/test_tf_progressbar_lifecycle_callbacks.py::test_manual_update_and_finish_callbacks"
-          },
-          {
-            "mutant_id": "mut_009",
-            "file_path": "src/click/_termui_impl.py",
-            "line": 340,
-            "operator": "cmp_flip",
-            "description": "is not -> is",
-            "status": "killed",
-            "killed_by": "tests/feature/test_tf_progressbar_lifecycle_callbacks.py::test_manual_update_and_finish_callbacks"
+            "description": "False -> True",
+            "status": "survived",
+            "killed_by": null
           }
         ]
       },
@@ -470,25 +462,47 @@
         }
       ],
       "spec_alignment": {
-        "traced_requirements": 12,
-        "total_feature_tests": 12,
+        "traced_requirements": 18,
+        "total_feature_tests": 24,
         "unstated_checks": [],
         "missing_contracts": [
-          "AST symbol missing from instruction.md: RuntimeError"
+          "AST symbol missing from instruction.md: StringIO"
         ],
         "auto_patched": true,
         "blind_solver_model": "deepseek-v4-flash",
-        "blind_feature_passed": 12,
-        "blind_feature_total": 12,
-        "blind_regression_passed": true,
+        "blind_feature_passed": 0,
+        "blind_feature_total": 24,
+        "blind_regression_passed": false,
         "aligned": false,
-        "notes": "Blind solver graded via Harbor grade.py -> reward=1.0"
+        "notes": "Blind solver SEARCH/REPLACE failed: ['Edit 1 (src/click/termui.py): SEARCH block not found verbatim.', 'Edit 2 (src/click/termui.py): SEARCH block not found verbatim.']"
       },
       "harbor_lint_ok": true,
-      "harbor_lint_notes": "Harbor v0.25 schema_version=1.4 structural check passed (harbor CLI not on PATH)",
+      "harbor_lint_notes": "harbor lint passed (0 findings)",
       "accepted": true,
       "rejection_reason": null
     }
   ],
-  "model_evals": []
+  "model_evals": [
+    {
+      "model_name": "oracle (solution.patch)",
+      "role": "oracle",
+      "passed_tasks": 2,
+      "total_tasks": 3,
+      "pass_rate": 0.667
+    },
+    {
+      "model_name": "deepseek-v4-flash",
+      "role": "weak",
+      "passed_tasks": 2,
+      "total_tasks": 3,
+      "pass_rate": 0.667
+    },
+    {
+      "model_name": "adversarial_cheats (6 exploits)",
+      "role": "cheater",
+      "passed_tasks": 0,
+      "total_tasks": 3,
+      "pass_rate": 0.0
+    }
+  ]
 }

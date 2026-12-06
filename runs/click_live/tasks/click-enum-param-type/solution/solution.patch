@@ -1,0 +1,85 @@
+diff --git a/src/click/types.py b/src/click/types.py
+index 2b1d179..da9d510 100644
+--- a/src/click/types.py
++++ b/src/click/types.py
+@@ -1,3 +1,4 @@
++import enum as _enum
+ import os
+ import stat
+ import sys
+@@ -330,6 +331,75 @@ class Choice(ParamType):
+         return [CompletionItem(c) for c in matched]
+ 
+ 
++class EnumParamType(ParamType):
++    name = 'enum'
++
++    def __init__(
++        self, enum: t.Type[_enum.Enum], case_sensitive: bool = True
++    ) -> None:
++        if not isinstance(enum, type) or not issubclass(enum, _enum.Enum):
++            raise TypeError('enum must be an enum.Enum subclass')
++
++        self.enum = enum
++        self.case_sensitive = case_sensitive
++        self.choices: t.List[str] = [member.name for member in enum]
++
++        if not self.choices:
++            raise ValueError('Enum must have at least one member')
++
++        members = {name: member for name, member in enum.__members__.items()}
++
++        if case_sensitive:
++            self._members: t.Dict[str, _enum.Enum] = members
++        else:
++            folded_members: t.Dict[str, _enum.Enum] = {}
++
++            for name, member in members.items():
++                key = name.casefold()
++
++                if key in folded_members and folded_members[key] is not member:
++                    raise ValueError(
++                        'Enum member names must be unique when case is ignored'
++                    )
++
++                folded_members[key] = member
++
++            self._members = folded_members
++
++    def to_info_dict(self) -> t.Dict[str, t.Any]:
++        info_dict = super().to_info_dict()
++        info_dict['enum'] = f'{self.enum.__module__}.{self.enum.__qualname__}'
++        info_dict['choices'] = self.choices
++        info_dict['case_sensitive'] = self.case_sensitive
++        return info_dict
++
++    def get_metavar(self, param: 'Parameter') -> str:
++        choices_str = '|'.join(self.choices)
++        return f'[{choices_str}]'
++
++    def convert(
++        self, value: t.Any, param: t.Optional['Parameter'], ctx: t.Optional['Context']
++    ) -> t.Any:
++        if isinstance(value, self.enum):
++            return value
++
++        if isinstance(value, str):
++            key = value if self.case_sensitive else value.casefold()
++            member = self._members.get(key)
++
++            if member is not None:
++                return member
++
++        choices_str = ', '.join(map(repr, self.choices))
++        self.fail(
++            _('{value!r} is not one of {choices}.').format(
++                value=value, choices=choices_str
++            ),
++            param,
++            ctx,
++        )
++
++
+ class DateTime(ParamType):
+     """The DateTime type converts date strings into `datetime` objects.
+ 

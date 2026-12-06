@@ -1,102 +1,225 @@
 [
   {
-    "slug": "helpformatter-bullet-list",
-    "title": "Add HelpFormatter.write_bullet_list for structured help bullet sections",
-    "subsystem": "formatting",
-    "archetype": "new_public_api",
-    "difficulty": "easy",
-    "target_files": [
-      "src/click/formatting.py"
-    ],
-    "rationale": "HelpFormatter already owns indentation, wrapping, and section rendering. A dedicated bullet-list writer fills a small but real public API gap without changing existing help rendering paths such as write_dl or write_usage.",
-    "requirements": [
-      "Add public method HelpFormatter.write_bullet_list(items, bullet='*', preserve_paragraphs=False) with full type hints and docstring.",
-      "The method must write through self.write so it honors the formatter's current indentation and width; it must not directly append to the internal buffer.",
-      "For each item, emit the bullet, a single space, and a wrapped item body using wrap_text, with initial indent equal to the bullet plus space and subsequent indent equal to the same width of spaces.",
-      "Raise ValueError if bullet is empty or contains a newline.",
-      "An empty items iterable must produce no output, not even a blank line.",
-      "When preserve_paragraphs=True, paragraph breaks inside an item must be preserved and every paragraph must retain the hanging indent.",
-      "Tests must cover single-line, long-line, multiline, empty list, custom bullet, nested formatter indentation, and invalid bullet cases."
-    ],
-    "edge_cases": [
-      "A bullet wider than the available width must still render without crashing and keep continuation lines aligned under the item text.",
-      "Items containing only whitespace should still produce a bullet line rather than being silently dropped.",
-      "Unicode bullet and item text must not be byte-counted; indentation is based on display characters as used by wrap_text.",
-      "A trailing newline in an item must not create an extra blank bullet line.",
-      "Nested formatter indentation must apply to both bullet lines and continuation lines."
-    ],
-    "non_goals": [
-      "Do not change wrap_text, write_dl, write_usage, write_heading, or write_paragraph behavior.",
-      "Do not add CLI-facing help options or change rendered help for existing commands.",
-      "Do not implement automatic bullet detection from markdown-like text."
-    ],
-    "novelty_score": 1.0
-  },
-  {
-    "slug": "numeric-range-finite-validation",
-    "title": "Reject non-finite bounds and values in numeric range parameters",
+    "slug": "enum-param-type",
+    "title": "Add EnumParamType for Python enum choices",
     "subsystem": "types",
-    "archetype": "validation_rule",
+    "archetype": "new_public_api",
     "difficulty": "medium",
     "target_files": [
       "src/click/types.py"
     ],
-    "rationale": "IntRange and FloatRange are the main numeric validation types. NaN and infinity can bypass ordinary comparison logic, so validation belongs at construction and conversion time in ParamType conversion code.",
+    "rationale": "types.py already contains Choice, ParamType, and conversion helpers. A dedicated enum-aware ParamType can reuse ParamType.fail, metavar generation, and to_info_dict conventions without changing existing choice behavior.",
     "requirements": [
-      "Validate IntRange and FloatRange constructor bounds when not None: IntRange accepts integers only, FloatRange accepts int or float, and both reject NaN and infinity.",
-      "Raise TypeError for wrong bound types such as IntRange(min=True) or IntRange(max=1.5).",
-      "Raise ValueError for non-finite numeric bounds such as FloatRange(min=float('nan')) or FloatRange(max=float('inf')).",
-      "Raise ValueError if min_open or max_open is true while the corresponding bound is None.",
-      "Reject non-finite input values in FloatRange.convert before clamping or range comparison, raising BadParameter with parameter/context information.",
-      "Preserve open/closed interval semantics and clamp behavior for all finite values.",
-      "Add tests covering constructor validation, conversion of NaN and infinities, clamp=True behavior, and existing finite range behavior."
+      "Add EnumParamType as a ParamType subclass in src/click/types.py with name 'enum' and a constructor accepting an enum.Enum subclass plus case_sensitive=True.",
+      "Implement convert to return the enum member when given either a member name string or an existing enum member.",
+      "When case_sensitive is False, compare member names with casefold while returning the canonical enum member.",
+      "Implement get_metavar to return a bracketed list of canonical member names and to_info_dict to include the enum class path, choices, and case sensitivity.",
+      "On invalid input call self.fail with a message listing the valid member names."
     ],
     "edge_cases": [
-      "FloatRange.convert(float('nan')) and FloatRange.convert(float('inf')) must fail even when clamp=True.",
-      "FloatRange.convert(float('-inf')) must produce a BadParameter rather than succeeding through comparison shortcuts.",
-      "FloatRange(min=0, min_open=True) must still reject 0 but accept a suitable positive value.",
-      "IntRange(min=1, max=1, min_open=True) must retain its existing interval validation behavior.",
-      "Existing ordinary out-of-range messages should remain stable except for the new non-finite case."
+      "Reject non-Enum classes at construction with TypeError.",
+      "Reject enums with no canonical members at construction with ValueError.",
+      "Reject case-insensitive member-name collisions at construction.",
+      "Enum aliases must not appear multiple times in metavar or choices.",
+      "Passing an existing enum member must work regardless of case sensitivity."
     ],
     "non_goals": [
-      "Do not change Choice, Path, File, DateTime, Tuple, or other ParamType validation.",
-      "Do not alter public constructor defaults or clamp semantics for finite values.",
-      "Do not change global error formatting in exceptions.py."
+      "Do not modify Choice or existing ParamType subclasses.",
+      "Do not add top-level click exports beyond the click.types module.",
+      "Do not change conversion behavior for values that are neither strings nor enum members."
     ],
-    "novelty_score": 0.906
+    "novelty_score": 1.0
   },
   {
-    "slug": "progressbar-lifecycle-callbacks",
-    "title": "Add progress bar update and finish lifecycle callbacks",
+    "slug": "duplicate-param-validation",
+    "title": "Reject conflicting parameter declarations at command construction",
+    "subsystem": "core",
+    "archetype": "validation_rule",
+    "difficulty": "medium",
+    "target_files": [
+      "src/click/core.py"
+    ],
+    "rationale": "Command owns the ordered parameter list, and duplicate parameter names or option strings currently fail silently or produce confusing parser behavior. Early validation in Command.__init__ and make_parser fits the existing construction lifecycle.",
+    "requirements": [
+      "Add a private Command._validate_parameter_conflicts method invoked from Command.__init__ after params are assigned and from Command.make_parser to catch later mutation.",
+      "Detect duplicate non-None Parameter.name values across all parameters and raise TypeError naming the duplicate.",
+      "Detect duplicate option strings across all Option.opts and Option.secondary_opts in the command and raise TypeError naming the option string.",
+      "Include the command name and offending parameter names in error messages.",
+      "Do not include the internally generated help option in conflict checks."
+    ],
+    "edge_cases": [
+      "An Option that repeats the same spelling in opts or secondary_opts.",
+      "Two options sharing an alias or secondary opt.",
+      "Parameters appended after command construction are caught by make_parser.",
+      "Hidden options and options with expose_value=False still participate.",
+      "A parameter with distinct short and long spellings is valid."
+    ],
+    "non_goals": [
+      "Do not alter valid parsing order or last-option-wins behavior.",
+      "Do not add new public exception types.",
+      "Do not change help option names or help option generation."
+    ],
+    "novelty_score": 0.908
+  },
+  {
+    "slug": "progressbar-elapsed",
+    "title": "Add elapsed-time display to progress bars",
     "subsystem": "termui",
-    "archetype": "lifecycle_hook",
+    "archetype": "new_public_api",
     "difficulty": "medium",
     "target_files": [
       "src/click/termui.py",
       "src/click/_termui_impl.py"
     ],
-    "rationale": "ProgressBar already has clear update, render, and finish lifecycle points. Public progressbar() delegates to _termui_impl.ProgressBar, so adding optional callbacks there gives users lifecycle visibility without abusing item_show_func or rendering internals.",
+    "rationale": "ProgressBar already computes ETA, position, and percent in _termui_impl, while termui.progressbar forwards options. Elapsed time follows the same layering and can be added without changing the bar template engine.",
     "requirements": [
-      "Add optional on_update and on_finish parameters to click.progressbar and to _termui_impl.ProgressBar.__init__, defaulting to None.",
-      "Define on_update as Callable[[Optional[V], float], None] and on_finish as Callable[[], None].",
-      "Call on_update after a progress update has advanced the bar and performed a render, with the current item and current percent value; do not call it for updates skipped below update_min_steps.",
-      "Call on_finish exactly once when finish() completes, including for an empty iterable; repeated finish() calls must not invoke it again.",
-      "ProgressBar.__exit__ must call finish() if the bar has not already finished, preserving existing context-manager behavior.",
-      "Callbacks must be invoked when the output file is not a TTY, since they are logical lifecycle notifications rather than terminal rendering behavior.",
-      "Add tests covering manual update/finish, iterable completion, empty iterable, update_min_steps, context-manager exit, repeated finish, and callback exceptions."
+      "Add show_elapsed=False to click.progressbar and ProgressBar.__init__, preserving existing default output.",
+      "Add ProgressBar.format_elapsed returning MM:SS below one hour and H:MM:SS at or above one hour based on monotonic elapsed time.",
+      "When show_elapsed is true, include elapsed time in the info section without changing ETA, percent, or position formatting.",
+      "Forward the new keyword argument from termui.progressbar to _termui_impl.ProgressBar.",
+      "Ensure the final render includes elapsed time when enabled."
     ],
     "edge_cases": [
-      "on_update receives None for manual bar.update() calls where no iterable item exists.",
-      "Unknown length (length=None) must still call on_update with the current pct value.",
-      "If on_update raises, the exception propagates and the bar is not automatically marked finished by the update path.",
-      "If on_finish raises, the exception propagates but the bar is marked finished so a later finish() does not invoke on_finish again.",
-      "An empty iterable must call on_finish once and never call on_update."
+      "Iterables with length None.",
+      "Zero-length iterables.",
+      "Progress bars running longer than one hour.",
+      "Hidden or non-TTY progress bars produce no output.",
+      "show_elapsed=False must preserve existing rendered output.",
+      "Update throttling through update_min_steps must not reset the elapsed start time."
     ],
     "non_goals": [
-      "Do not change bar rendering, template substitution, terminal width calculation, or file handling.",
-      "Do not replace item_show_func or alter update_min_steps rendering rules.",
-      "Do not add async callbacks or change ProgressBar public iteration behavior."
+      "Do not change the default bar template.",
+      "Do not alter ETA or percent calculations.",
+      "Do not add new dependencies."
     ],
-    "novelty_score": 0.872
+    "novelty_score": 0.879
+  },
+  {
+    "slug": "ansi-aware-help",
+    "title": "Make help formatting ANSI-aware and width-correct",
+    "subsystem": "formatting",
+    "archetype": "multi_file_feature",
+    "difficulty": "hard",
+    "target_files": [
+      "src/click/formatting.py",
+      "src/click/termui.py"
+    ],
+    "rationale": "HelpFormatter measures table cells with len(), so styled option names from termui.style break alignment. termui already contains unstyle logic; adding a visible-width helper there and using it in formatting keeps styling and layout concerns separated.",
+    "requirements": [
+      "Add termui.visible_width(text) returning the number of printable characters after stripping ANSI SGR escape sequences.",
+      "Update formatting.measure_table, formatting.iter_rows, and HelpFormatter.write_dl to align columns using visible width rather than len().",
+      "Update wrap_text to avoid splitting ANSI escape sequences and count only visible characters toward the wrap width.",
+      "Preserve all original ANSI sequences in output and leave unstyled text unchanged.",
+      "Use the new termui helper from formatting without introducing an import cycle."
+    ],
+    "edge_cases": [
+      "Multiple SGR codes, nested styles, and reset codes in one term.",
+      "Styled empty strings.",
+      "Long styled option names exceeding the table col_max.",
+      "Malformed or unclosed escape sequences must not crash formatting.",
+      "Strings without ANSI codes must produce identical wrapping and table alignment as before."
+    ],
+    "non_goals": [
+      "Do not add wcwidth or East Asian width handling.",
+      "Do not change HelpFormatter public method signatures.",
+      "Do not alter termui.style or termui.unstyle behavior."
+    ],
+    "novelty_score": 0.874
+  },
+  {
+    "slug": "cli-runner-input-lines",
+    "title": "Allow CliRunner input to be provided as an iterable of lines",
+    "subsystem": "testing",
+    "archetype": "new_public_api",
+    "difficulty": "easy",
+    "target_files": [
+      "src/click/testing.py"
+    ],
+    "rationale": "testing.make_input_stream is the single boundary where CliRunner input is normalized. Extending that helper lets callers provide line lists for interactive prompts without changing CliRunner.invoke or Result.",
+    "requirements": [
+      "Extend make_input_stream in src/click/testing.py to accept a sequence of str or a sequence of bytes in addition to existing str, bytes, and file-like inputs.",
+      "For a non-empty str sequence, join elements with newline and append a final newline so prompt reads receive the last line.",
+      "For a non-empty bytes sequence, use the same newline separation and do not re-encode the bytes.",
+      "Raise TypeError for mixed str/bytes sequences or for sequence elements that are not str or bytes.",
+      "Leave existing str, bytes, and file-like input behavior unchanged."
+    ],
+    "edge_cases": [
+      "Empty sequence produces an empty binary stream.",
+      "Sequence items that already contain newlines are preserved according to the documented join-and-append rule.",
+      "input=None remains an empty stream.",
+      "Non-ASCII text uses the requested charset.",
+      "Bytes sequences bypass charset conversion."
+    ],
+    "non_goals": [
+      "Do not change CliRunner.invoke, Result, or EchoingStdin APIs.",
+      "Do not add support for arbitrary generators or one-shot iterables.",
+      "Do not change isolated filesystem behavior."
+    ],
+    "novelty_score": 0.905
+  },
+  {
+    "slug": "choice-suggestions",
+    "title": "Add did-you-mean suggestions to Choice validation errors",
+    "subsystem": "types",
+    "archetype": "error_contract",
+    "difficulty": "medium",
+    "target_files": [
+      "src/click/types.py",
+      "src/click/exceptions.py"
+    ],
+    "rationale": "Choice.convert already centralizes invalid-choice failures through ParamType.fail. Adding an optional possibilities channel on BadParameter lets Choice provide suggestions while keeping existing ParamType callers and NoSuchOption behavior intact.",
+    "requirements": [
+      "Add optional possibilities: Optional[Sequence[str]] = None to BadParameter in exceptions.py and append a did-you-mean clause in format_message when it is non-empty.",
+      "Extend ParamType.fail to accept and forward possibilities without breaking existing callers.",
+      "In Choice.convert, compute close matches with difflib when validation fails and pass at most three deduplicated suggestions to fail.",
+      "Respect case_sensitive=False by matching suggestions casefolded while displaying canonical choice strings.",
+      "Keep the existing invalid-choice message exactly when no suggestions are found."
+    ],
+    "edge_cases": [
+      "Empty input value.",
+      "Empty choices tuple.",
+      "Duplicate choices or casefold collisions.",
+      "Multiple equally close matches use deterministic ordering and a bounded suggestion count.",
+      "Unicode choices and values.",
+      "Existing ParamType subclasses that call fail without possibilities.",
+      "Possibilities containing the invalid value itself are filtered out."
+    ],
+    "non_goals": [
+      "Do not change Choice acceptance rules or case sensitivity.",
+      "Do not add suggestions to non-Choice parameter errors.",
+      "Do not change NoSuchOption suggestion behavior."
+    ],
+    "novelty_score": 0.812
+  },
+  {
+    "slug": "deprecated-params",
+    "title": "Add deprecation metadata and warnings for parameters",
+    "subsystem": "core",
+    "archetype": "lifecycle_hook",
+    "difficulty": "medium",
+    "target_files": [
+      "src/click/core.py"
+    ],
+    "rationale": "Parameter.handle_parse_result is the central lifecycle point after value and ParameterSource resolution. Emitting deprecation warnings there avoids parser changes and lets Option and Argument share the same behavior.",
+    "requirements": [
+      "Add deprecated=False and deprecated_message: Optional[str] = None keyword arguments to Parameter.__init__, inherited by Option and Argument.",
+      "Add a method returning the custom deprecation message or a default mentioning the parameter's human-readable name.",
+      "In Parameter.handle_parse_result, emit a DeprecationWarning when the resolved ParameterSource is COMMANDLINE, ENVIRONMENT, or PROMPT and the parameter is deprecated.",
+      "Do not warn when the value comes from DEFAULT or DEFAULT_MAP.",
+      "Include deprecation metadata in Parameter.to_info_dict."
+    ],
+    "edge_cases": [
+      "deprecated=True with an empty custom message uses the default message.",
+      "deprecated_message set while deprecated=False is ignored.",
+      "A deprecated flag with expose_value=False still warns when explicitly used.",
+      "Multiple parsing passes in one context should not emit duplicate warnings; use ctx.meta or another per-invocation guard.",
+      "The warning category must be DeprecationWarning and stacklevel should point to user invocation code where practical."
+    ],
+    "non_goals": [
+      "Do not remove or hide deprecated parameters.",
+      "Do not change help text layout.",
+      "Do not alter ParameterSource assignment."
+    ],
+    "novelty_score": 0.818
   }
 ]

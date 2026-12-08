@@ -2,6 +2,7 @@
 .venv_harbor/
 .venv_ppt/
 .env
+.streamlit/secrets.toml
 __pycache__/
 *.py[cod]
 *.egg-info/

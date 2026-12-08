@@ -198,6 +198,17 @@ def _zip_directory(folder: Path) -> bytes:
     return buf.getvalue()
 
 
+def _get_secret(name: str, default: str = "") -> str:
+    """Safely read API config from env vars or Streamlit Cloud st.secrets without leaking."""
+    val = os.environ.get(name, "")
+    if val:
+        return val
+    try:
+        return str(st.secrets.get(name, default) or default)
+    except Exception:
+        return default
+
+
 def run_live_offline_pipeline(include_ts: bool = True) -> dict:
     """Execute the real 8-stage ZeroLeak pipeline inside an isolated temp sandbox."""
     logs: list[str] = []
@@ -577,31 +588,62 @@ with tab1:
             ]
         )
 
-    with st.expander("C. Optional: Live LLM Feature Synthesis (Bring Your Own API Key — Never Stored)", expanded=False):
-        b1, b2, b3 = st.columns(3)
-        byo_backend = b1.selectbox("Backend", ["openai", "anthropic"])
-        byo_base_url = b2.text_input("OPENAI_BASE_URL", "https://api.openai.com/v1")
-        byo_model = b3.text_input("Model", "gpt-4o-mini" if byo_backend == "openai" else "claude-sonnet-4-20250514")
-        byo_key = st.text_input("API Key (kept only in memory for this request)", type="password")
-        byo_repo = st.text_input("Target Git URL for 1 live task", "https://github.com/pallets/markupsafe.git")
-        byo_lang = st.selectbox("Target Language", ["python", "typescript"], key="byo_lang")
+    server_anthropic_key = _get_secret("ANTHROPIC_API_KEY")
+    server_openai_key = _get_secret("OPENAI_API_KEY") or _get_secret("COVEXCODE_API_KEY")
+    default_backend_idx = 0 if server_anthropic_key or not server_openai_key else 1
 
-        if st.button("⚡ Synthesize 1 Live Feature Task", key="btn_byo_synth"):
-            if not byo_key.strip():
-                st.warning("Enter an API key above (or use Button A for the free SHA-256 offline replay).")
+    with st.expander(
+        "C. Live LLM Feature Synthesis (Pre-Configured for Evaluators — Zero Setup)",
+        expanded=bool(server_anthropic_key or server_openai_key),
+    ):
+        if server_anthropic_key or server_openai_key:
+            active_lbl = "Anthropic" if server_anthropic_key else "OpenAI-Compatible"
+            st.success(f"Server {active_lbl} API Key is pre-configured — judges can click **Synthesize** directly without entering any key.")
+
+        b1, b2, b3 = st.columns(3)
+        byo_backend = b1.selectbox("Backend", ["anthropic", "openai"], index=default_backend_idx)
+        if byo_backend == "anthropic":
+            default_model = _get_secret("ANTHROPIC_MODEL", "claude-sonnet-4-20250514")
+            byo_base_url = b2.text_input("ANTHROPIC_BASE_URL", _get_secret("ANTHROPIC_BASE_URL", "https://api.anthropic.com"))
+        else:
+            default_model = _get_secret("LLM_MODEL", "gpt-4o-mini")
+            byo_base_url = b2.text_input("OPENAI_BASE_URL", _get_secret("OPENAI_BASE_URL", "https://api.openai.com/v1"))
+        byo_model = b3.text_input("Model", default_model)
+
+        byo_key = st.text_input(
+            "Optional Override API Key (leave blank to use pre-configured server key)",
+            type="password",
+        )
+        rcol1, rcol2 = st.columns([2.2, 1.0])
+        byo_repo = rcol1.text_input("Target Git URL for 1 live task", "https://github.com/pallets/markupsafe.git")
+        byo_lang = rcol2.selectbox("Target Language", ["python", "typescript"], key="byo_lang")
+
+        if st.button("⚡ Synthesize & Verify 1 Live Feature Task", key="btn_byo_synth"):
+            effective_key = byo_key.strip() or (server_anthropic_key if byo_backend == "anthropic" else server_openai_key)
+            if not effective_key:
+                st.warning("No API key found in server secrets or input box. Add `ANTHROPIC_API_KEY` in Streamlit Secrets or paste one above (or use Button A for zero-key replay).")
             else:
                 syn_tmp = Path(tempfile.mkdtemp(prefix="zeroleak_byo_"))
-                old_env = {k: os.environ.get(k) for k in ("OPENAI_API_KEY", "OPENAI_BASE_URL", "LLM_MODEL", "ANTHROPIC_API_KEY")}
+                shared_cache = Path(tempfile.gettempdir()) / "zeroleak_web_llm_cache"
+                shared_cache.mkdir(parents=True, exist_ok=True)
+                old_env = {
+                    k: os.environ.get(k)
+                    for k in ("OPENAI_API_KEY", "OPENAI_BASE_URL", "LLM_MODEL", "ANTHROPIC_API_KEY", "ANTHROPIC_BASE_URL", "ANTHROPIC_MODEL")
+                }
                 try:
                     if byo_backend == "openai":
-                        os.environ["OPENAI_API_KEY"] = byo_key.strip()
+                        os.environ["OPENAI_API_KEY"] = effective_key
                         os.environ["OPENAI_BASE_URL"] = byo_base_url.strip()
                         os.environ["LLM_MODEL"] = byo_model.strip()
                     else:
-                        os.environ["ANTHROPIC_API_KEY"] = byo_key.strip()
-                    with st.spinner("Running live scan -> plan -> synthesize -> 7-gate validate..."):
+                        os.environ["ANTHROPIC_API_KEY"] = effective_key
+                        os.environ["ANTHROPIC_BASE_URL"] = byo_base_url.strip()
+                        os.environ["ANTHROPIC_MODEL"] = byo_model.strip()
+
+                    with st.spinner("Running live scan -> plan -> synthesize -> 7-gate validate -> anti-cheat..."):
                         repo_cache = syn_tmp / "repo"
                         work_dir = syn_tmp / "work"
+                        tasks_out = syn_tmp / "tasks"
                         rscan = scan_repository(
                             repo_name=byo_repo.rstrip("/").removesuffix(".git").split("github.com/")[-1],
                             repo_url=byo_repo.strip(),
@@ -612,16 +654,32 @@ with tab1:
                             work_dir=work_dir,
                             skip_baseline=False,
                         )
-                        llm_live = LLMClient(backend=byo_backend, cache_dir=syn_tmp / "cache", model=byo_model.strip())
+                        llm_live = LLMClient(backend=byo_backend, cache_dir=shared_cache, model=byo_model.strip())
                         adapter = get_adapter(language=Language(byo_lang), repo_dir=repo_cache)
                         props, _ = plan_proposals(rscan, llm_live, count=1)
                         synth = synthesize_task(props[0], repo_cache, rscan, adapter, llm_live, work_dir)
                         rep = validate_task(synth, repo_cache, rscan, adapter, work_dir, run_regression=True)
-                    st.write(f"**Task:** `{synth.proposal.slug}` | **Accepted:** `{rep.accepted}` | **Reason:** `{rep.rejection_reason}`")
-                    if rep.mutation:
-                        st.write(f"**AST Mutation Kill:** `{rep.mutation.killed}/{rep.mutation.total_mutants} ({rep.mutation.kill_rate*100:.1f}%)`")
-                    st.code(synth.instruction_md, language="markdown")
-                    st.code(synth.solution_patch, language="diff")
+
+                        adv_rows = None
+                        zip_bytes = None
+                        if rep.accepted:
+                            tdir = package_harbor_task(synth, rep, rscan, adapter, tasks_out, base_repo_dir=repo_cache)
+                            adv_rows = run_adversarial_suite(tdir, repo_cache, rscan.base_commit, Language(byo_lang), work_dir)
+                            zip_bytes = _zip_directory(tdir)
+
+                    st.session_state["live_byo_result"] = {
+                        "slug": synth.proposal.slug,
+                        "accepted": rep.accepted,
+                        "reason": rep.rejection_reason,
+                        "mutation": (rep.mutation.killed, rep.mutation.total_mutants, rep.mutation.kill_rate) if rep.mutation else None,
+                        "instruction": synth.instruction_md,
+                        "patch": synth.solution_patch,
+                        "adv": [
+                            {"Exploit": a.agent_name, "Reward": f"{a.reward:.2f}", "Blocked": "PASS" if a.passed_anti_cheat else "FAIL"}
+                            for a in (adv_rows or [])
+                        ],
+                        "zip": zip_bytes,
+                    }
                 except Exception as exc:
                     st.error(f"Live synthesis error: {exc}")
                 finally:
@@ -631,6 +689,25 @@ with tab1:
                         else:
                             os.environ[k] = v
                     _safe_rmtree(syn_tmp)
+
+        if "live_byo_result" in st.session_state:
+            lres = st.session_state["live_byo_result"]
+            st.write(f"**Task:** `{lres['slug']}` | **Accepted:** `{lres['accepted']}` | **Reason:** `{lres['reason']}`")
+            if lres["mutation"]:
+                k_n, tot_n, k_rate = lres["mutation"]
+                st.write(f"**AST Mutation Kill:** `{k_n}/{tot_n} ({k_rate*100:.1f}%)`")
+            if lres["adv"]:
+                st.table(lres["adv"])
+            if lres["zip"]:
+                st.download_button(
+                    f"⬇ Download Live Package {lres['slug']}.zip",
+                    data=lres["zip"],
+                    file_name=f"{lres['slug']}.zip",
+                    mime="application/zip",
+                    key="dl_live_byo",
+                )
+            st.code(lres["instruction"], language="markdown")
+            st.code(lres["patch"], language="diff")
 
 # ---------------------------------------------------------------------------
 # TAB 2: CLICK LIVE VERIFIED SCORECARD

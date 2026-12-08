@@ -6,6 +6,7 @@
 
 **Turn any Python or TypeScript repository into verified, anti-cheat-hardened agent benchmarks — and prove your benchmark fails cheaters `0.00` before shipping a single task.**
 
+[![Live Prototype](https://img.shields.io/badge/Live_Prototype-Try_It_Now-0D0D0D?style=for-the-badge&logo=streamlit&logoColor=white)](https://zeroleak-bountyhunter.streamlit.app)
 [![Hackathon](https://img.shields.io/badge/Innodata_AI_Hackathon-Track_1:_Coding_Task_Factory-FF6B00?style=for-the-badge)](https://hack2skill.com)
 [![Team](https://img.shields.io/badge/Team-Bounty_Hunter-111111?style=for-the-badge)](#team--hackathon)
 [![Python](https://img.shields.io/badge/Python-3.11%2B-2563EB?style=for-the-badge&logo=python&logoColor=white)](pyproject.toml)
@@ -14,7 +15,10 @@
 [![Harbor Lint](https://img.shields.io/badge/Harbor_0.28_Lint-0_Findings-16A34A?style=for-the-badge)](scripts/verify_harbor.ps1)
 [![License](https://img.shields.io/badge/License-MIT-334155?style=for-the-badge)](LICENSE)
 
+> **Live Deployed Prototype:** [**zeroleak-bountyhunter.streamlit.app**](https://zeroleak-bountyhunter.streamlit.app) — Click Live Regression: **583 / 583** · Peak AST Mutant Kill: **95.0% (`19/20`)** · Anti-Cheat Proofs: **32 / 32 (`0.00` exploits)** · Harbor CLI Lint: **0 Findings (`v0.28.0`)**
+
 <p align="center">
+  <a href="https://zeroleak-bountyhunter.streamlit.app">🚀 Live Prototype</a> •
   <a href="#-60-second-offline-demo">⚡ 60s Offline Demo</a> •
   <a href="#%EF%B8%8F-architecture">🏗️ Architecture</a> •
   <a href="#%EF%B8%8F-7-gate-verification-funnel">🛡️ 7-Gate Funnel</a> •

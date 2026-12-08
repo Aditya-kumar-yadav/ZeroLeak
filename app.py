@@ -46,16 +46,25 @@ st.markdown(
 <style>
   .stApp { background-color: #FFFFFF; color: #0D0D0D; }
   section[data-testid="stSidebar"] {
-    background-color: #0D0D0D !important;
-    color: #FFFFFF !important;
+    background-color: #F4F4F5 !important;
+    color: #0D0D0D !important;
     border-right: 2px solid #0D0D0D;
   }
-  section[data-testid="stSidebar"] * { color: #FFFFFF !important; }
-  section[data-testid="stSidebar"] .stButton > button {
-    background-color: #FFFFFF !important;
+  section[data-testid="stSidebar"] * { color: #0D0D0D !important; }
+  section[data-testid="stSidebar"] code {
+    background-color: #E4E4E7 !important;
     color: #0D0D0D !important;
-    border: 1px solid #FFFFFF !important;
+    border: 1px solid #A1A1AA !important;
+    padding: 1px 5px !important;
     border-radius: 0px !important;
+    font-weight: 600 !important;
+  }
+  section[data-testid="stSidebar"] a[data-testid="stBaseLinkButton-secondary"],
+  section[data-testid="stSidebar"] a[data-testid="stBaseLinkButton-secondary"] * {
+    background-color: #0D0D0D !important;
+    color: #FFFFFF !important;
+    border-radius: 0px !important;
+    border: 1.5px solid #0D0D0D !important;
     font-weight: 700 !important;
   }
   .stButton > button, .stDownloadButton > button {
@@ -74,6 +83,26 @@ st.markdown(
     border: 1.5px solid #0D0D0D;
     padding: 12px 14px;
     border-radius: 0px !important;
+  }
+  div[data-testid="stMetricValue"] {
+    font-size: 1.55rem !important;
+    font-weight: 800 !important;
+  }
+  .zl-guide-card {
+    border: 1.5px solid #0D0D0D;
+    background: #F9FAFB;
+    padding: 10px 12px;
+    height: 100%;
+    font-size: 0.87rem;
+  }
+  .zl-guide-title {
+    font-weight: 800;
+    text-transform: uppercase;
+    font-size: 0.78rem;
+    letter-spacing: 0.04em;
+    border-bottom: 1.5px solid #0D0D0D;
+    padding-bottom: 4px;
+    margin-bottom: 6px;
   }
   .zl-hero {
     background: #0D0D0D;
@@ -209,9 +238,15 @@ def _get_secret(name: str, default: str = "") -> str:
         return default
 
 
-def run_live_offline_pipeline(include_ts: bool = True) -> dict:
+def run_live_offline_pipeline(include_ts: bool = True, progress_cb=None) -> dict:
     """Execute the real 8-stage ZeroLeak pipeline inside an isolated temp sandbox."""
     logs: list[str] = []
+
+    def _emit(msg: str) -> None:
+        logs.append(msg)
+        if progress_cb is not None:
+            progress_cb(msg)
+
     tmp_root = Path(tempfile.mkdtemp(prefix="zeroleak_demo_"))
     try:
         py_src = ROOT / "runs" / "demo" / "fixture_repo"
@@ -220,7 +255,7 @@ def run_live_offline_pipeline(include_ts: bool = True) -> dict:
 
         py_origin = tmp_root / "py_origin"
         py_sha = _init_git_copy(py_src, py_origin, "initial python toolkit")
-        logs.append(f"[S1] Initialized isolated Python repo (SHA {py_sha[:8]})")
+        _emit(f"[S1] Initialized isolated Python repo (SHA {py_sha[:8]})")
 
         targets = [
             ("demo/toolkit", py_origin, py_sha, Language.PYTHON, ("src/toolkit",), ("tests",), tmp_root / "py_cached", 3)
@@ -237,9 +272,10 @@ def run_live_offline_pipeline(include_ts: bool = True) -> dict:
                 if existing_nm.exists():
                     subprocess.run(["git", "clone", "--quiet", str(ts_origin), str(ts_cached)], check=True)
                     _link_node_modules(ts_src, ts_cached)
-                    logs.append(f"[S1] Initialized TypeScript repo + linked node_modules (SHA {ts_sha[:8]})")
+                    _emit(f"[S1] Initialized TypeScript repo + linked node_modules (SHA {ts_sha[:8]})")
                 else:
                     try:
+                        _emit("[S1] Installing Vitest for TypeScript repo (first run)...")
                         subprocess.run(
                             ["npm", "install", "--silent", "--no-audit", "--no-fund"],
                             cwd=str(ts_origin),
@@ -249,17 +285,17 @@ def run_live_offline_pipeline(include_ts: bool = True) -> dict:
                         )
                         subprocess.run(["git", "clone", "--quiet", str(ts_origin), str(ts_cached)], check=True)
                         _link_node_modules(ts_origin, ts_cached)
-                        logs.append(f"[S1] Installed Vitest & cloned TypeScript repo (SHA {ts_sha[:8]})")
+                        _emit(f"[S1] Installed Vitest & cloned TypeScript repo (SHA {ts_sha[:8]})")
                     except Exception as exc:
                         ts_skipped_reason = f"TypeScript Vitest setup unavailable in container ({exc}); ran Python suite."
-                        logs.append(f"[WARN] {ts_skipped_reason}")
+                        _emit(f"[WARN] {ts_skipped_reason}")
                 if ts_skipped_reason is None:
                     targets.append(
                         ("demo/ts-validator", ts_origin, ts_sha, Language.TYPESCRIPT, ("src",), ("src/__tests__",), ts_cached, 1)
                     )
             else:
                 ts_skipped_reason = "`npm` binary not found in runtime; ran Python pipeline live."
-                logs.append(f"[WARN] {ts_skipped_reason}")
+                _emit(f"[WARN] {ts_skipped_reason}")
 
         llm = LLMClient(backend="replay", cache_dir=llm_cache, model="replay-cached")
         work_dir = tmp_root / "work"
@@ -282,7 +318,7 @@ def run_live_offline_pipeline(include_ts: bool = True) -> dict:
             )
             sanitize_candidate_workspace(cache_repo)
             base_repo_dirs[repo_name] = cache_repo
-            logs.append(
+            _emit(
                 f"[S1] {repo_name}: {len(repo_scan.subsystems)} PageRank subsystems, "
                 f"{len(repo_scan.baseline_passed)} stable baseline tests"
             )
@@ -290,7 +326,7 @@ def run_live_offline_pipeline(include_ts: bool = True) -> dict:
             proposals, total_prop = plan_proposals(repo_scan, llm, count=want_n)
             funnel.proposed += total_prop
             funnel.dedup_passed += len(proposals)
-            logs.append(f"[S2] {repo_name}: Proposed {total_prop} -> Dedup {len(proposals)}")
+            _emit(f"[S2] {repo_name}: Proposed {total_prop} -> Dedup {len(proposals)}")
 
             for prop in proposals:
                 synth = synthesize_task(prop, cache_repo, repo_scan, adapter, llm, work_dir)
@@ -302,7 +338,7 @@ def run_live_offline_pipeline(include_ts: bool = True) -> dict:
                     funnel.regression_passed += 1
                 if rep.mutation and rep.mutation.kill_rate >= 0.85:
                     funnel.mutation_passed += 1
-                logs.append(
+                _emit(
                     f"[S4] {prop.slug}: Regr={'PASS' if rep.regression_passed else 'FAIL'}, "
                     f"MutKill={rep.mutation.killed}/{rep.mutation.total_mutants} ({int(rep.mutation.kill_rate*100)}%)"
                 )
@@ -322,7 +358,7 @@ def run_live_offline_pipeline(include_ts: bool = True) -> dict:
                         funnel.spec_aligned += 1
                     if rep.accepted:
                         funnel.accepted += 1
-                    logs.append(
+                    _emit(
                         f"[S5-7] {prop.slug}: Exploits={sum(a.passed_anti_cheat for a in adv)}/{len(adv)}, "
                         f"Spec={spec_rep.blind_feature_passed}/{spec_rep.blind_feature_total} -> ACCEPTED"
                     )
@@ -332,7 +368,7 @@ def run_live_offline_pipeline(include_ts: bool = True) -> dict:
         weak_llm = LLMClient(backend="replay", cache_dir=llm_cache, model="weak-deepseek-flash")
         strong_llm = LLMClient(backend="replay", cache_dir=llm_cache, model="strong-claude-sonnet")
         evaluate_discrimination(sc, tasks_dir, base_repo_dirs, work_dir, weak_llm, strong_llm)
-        logs.append(
+        _emit(
             "[S8] Discrimination Eval: " + " | ".join(f"{m.model_name}: {m.pass_rate*100:.0f}%" for m in sc.model_evals)
         )
 
@@ -434,27 +470,45 @@ st.markdown(
 
 c1, c2, c3, c4 = st.columns(4)
 c1.metric("Click Live Regression", "583 / 583", "0 flaky tests")
-c2.metric("Peak AST Mutant Kill", "95% (19/20)", "enum-param-type")
-c3.metric("Anti-Cheat Proofs", "32 / 32 PASS", "All exploits = 0.00")
-c4.metric("Harbor CLI Lint", "0 Findings", "v0.28.0 verified")
+c2.metric("Peak AST Mutant Kill", "95.0%", "19/20 killed (enum-param-type)")
+c3.metric("Anti-Cheat Proofs", "32 / 32", "All 6 exploits blocked (0.00)")
+c4.metric("Harbor CLI Lint", "0 Findings", "v0.28.0 (6/6 packages)")
 
 tab1, tab2, tab3, tab4, tab5 = st.tabs(
     [
-        "1. Run Live Engine",
-        "2. Click Live Scorecard (583 Tests)",
-        "3. Anti-Cheat Exploit Lab",
-        "4. Harbor Package Explorer",
-        "5. Architecture & 7 Gates",
+        "▶ Live Runner",
+        "📊 Click Scorecard (583)",
+        "🛡️ Anti-Cheat Lab",
+        "📦 Harbor Explorer",
+        "📐 How Judges Run",
     ]
 )
 
 # ---------------------------------------------------------------------------
-# TAB 1: LIVE ENGINE (Offline Cross-Repo Pipeline + Any-Repo AST Scanner + BYO Key)
+# TAB 1: LIVE ENGINE (Offline Cross-Repo Pipeline + Any-Repo AST Scanner + Server/BYO Key)
 # ---------------------------------------------------------------------------
 with tab1:
+    g1, g2, g3 = st.columns(3)
+    g1.markdown(
+        '<div class="zl-guide-card"><div class="zl-guide-title">Step 1 · 1-Click Pipeline (No Key)</div>'
+        'Runs all <b>8 real stages</b> across Python + TypeScript fixtures (~20s) and emits Harbor <code>.zip</code> benchmarks.</div>',
+        unsafe_allow_html=True,
+    )
+    g2.markdown(
+        '<div class="zl-guide-card"><div class="zl-guide-title">Step 2 · Test Any GitHub Repo</div>'
+        'Paste any Python/TS Git URL in Section B to compute its <b>PageRank RepoMap</b>, or synthesize 1 live task in Section C (key pre-loaded!).</div>',
+        unsafe_allow_html=True,
+    )
+    g3.markdown(
+        '<div class="zl-guide-card"><div class="zl-guide-title">Step 3 · Attack &amp; Inspect</div>'
+        'Open <b>Anti-Cheat Lab</b> to fire 6 live exploits against <code>grade.py</code>, or <b>Click Scorecard</b> for 583-test &amp; 20-mutant proof.</div>',
+        unsafe_allow_html=True,
+    )
+    st.write("")
+
     st.markdown('<div class="zl-hdr">A. 1-Click End-to-End 8-Stage Pipeline (Zero API Keys Required)</div>', unsafe_allow_html=True)
     st.write(
-        "Executes all **8 real stages** of ZeroLeak (`s1_scan -> s8_eval`) inside a fresh temporary sandbox using "
+        "Executes all **8 real stages** of ZeroLeak (`s1_scan -> s8_eval`) inside an isolated sandbox using "
         "deterministic `SHA-256` replay cache (`runs/demo/llm_cache`): AST PageRank mapping, patch synthesis, "
         "3x nop / 3x oracle, full regression, scoped tree-sitter mutation testing, Harbor packaging, "
         "6 adversarial anti-cheat exploits, and model discrimination scoring."
@@ -462,9 +516,10 @@ with tab1:
     include_ts = st.checkbox("Include TypeScript (`demo/ts-validator` + Vitest)", value=True)
     if st.button("▶ Run Live 8-Stage Pipeline Now", key="btn_offline_demo"):
         t0 = time.perf_counter()
-        with st.spinner("Running full 8-stage pipeline in isolated sandbox..."):
-            res = run_live_offline_pipeline(include_ts=include_ts)
-        elapsed = time.perf_counter() - t0
+        with st.status("Running full 8-stage pipeline in isolated sandbox...", expanded=True) as status_box:
+            res = run_live_offline_pipeline(include_ts=include_ts, progress_cb=lambda m: status_box.write(m))
+            elapsed = time.perf_counter() - t0
+            status_box.update(label=f"Completed live 8-stage pipeline in {elapsed:.1f}s!", state="complete", expanded=False)
         st.session_state["offline_res"] = res
         st.success(f"Completed live 8-stage pipeline in {elapsed:.1f}s!")
 
@@ -515,34 +570,25 @@ with tab1:
     st.markdown('<div class="zl-hdr">B. Live GitHub Repository AST Scanner & PageRank Mapper (Any Public Repo)</div>', unsafe_allow_html=True)
     st.write("Test ZeroLeak's `RepoAdapter` + `tree-sitter` + **PageRank RepoMap** live on any public Python or TypeScript repo (no API key required).")
 
-    scol1, scol2, scol3, scol4 = st.columns([2.2, 1.0, 1.0, 1.2])
+    scol1, scol2 = st.columns([2.2, 1.0])
     preset_choice = scol1.selectbox(
-        "Quick-pick or Custom",
-        ["pallets/markupsafe (Python - Fast)", "pallets/click (Python - 583 tests)", "colinhacks/zod@v3.23.8 (TypeScript)", "Custom GitHub URL"],
+        "Choose a Preset or Custom GitHub Repository",
+        ["pallets/markupsafe (Python - Fast, 39 tests)", "pallets/click (Python - 583 tests)", "colinhacks/zod@v3.23.8 (TypeScript - 480 tests)", "Custom GitHub URL"],
     )
-    if preset_choice.startswith("pallets/markupsafe"):
-        scan_repo_name = "pallets/markupsafe"
-        scan_url = "https://github.com/pallets/markupsafe.git"
-        scan_ref = "main"
-        scan_lang = Language.PYTHON
-    elif preset_choice.startswith("pallets/click"):
-        scan_repo_name = "pallets/click"
-        scan_url = "https://github.com/pallets/click.git"
-        scan_ref = "8.1.7"
-        scan_lang = Language.PYTHON
-    elif preset_choice.startswith("colinhacks/zod"):
-        scan_repo_name = "colinhacks/zod"
-        scan_url = "https://github.com/colinhacks/zod.git"
-        scan_ref = "v3.23.8"
-        scan_lang = Language.TYPESCRIPT
-    else:
-        scan_url = scol1.text_input("Git URL", "https://github.com/pallets/markupsafe.git")
-        scan_repo_name = scan_url.rstrip("/").removesuffix(".git").split("github.com/")[-1] or "custom/repo"
-        scan_lang_str = scol2.selectbox("Language", ["python", "typescript"])
-        scan_lang = Language(scan_lang_str)
-        scan_ref = scol3.text_input("Branch / Tag", "main")
+    run_base_tests = scol2.checkbox("Run 2x upstream baseline tests", value=True, help="Runs pytest/vitest twice to verify stability.")
 
-    run_base_tests = scol4.checkbox("Run 2x baseline tests", value=True, help="Runs the repo's upstream pytest suite twice to drop flaky tests.")
+    if preset_choice.startswith("pallets/markupsafe"):
+        scan_repo_name, scan_url, scan_ref, scan_lang = "pallets/markupsafe", "https://github.com/pallets/markupsafe.git", "main", Language.PYTHON
+    elif preset_choice.startswith("pallets/click"):
+        scan_repo_name, scan_url, scan_ref, scan_lang = "pallets/click", "https://github.com/pallets/click.git", "8.1.7", Language.PYTHON
+    elif preset_choice.startswith("colinhacks/zod"):
+        scan_repo_name, scan_url, scan_ref, scan_lang = "colinhacks/zod", "https://github.com/colinhacks/zod.git", "v3.23.8", Language.TYPESCRIPT
+    else:
+        cc1, cc2, cc3 = st.columns([2.2, 1.0, 1.0])
+        scan_url = cc1.text_input("Public Git URL", "https://github.com/pallets/markupsafe.git")
+        scan_repo_name = scan_url.rstrip("/").removesuffix(".git").split("github.com/")[-1] or "custom/repo"
+        scan_lang = Language(cc2.selectbox("Language", ["python", "typescript"]))
+        scan_ref = cc3.text_input("Branch / Tag", "main")
 
     if st.button("🔍 Scan Repository & Compute PageRank RepoMap", key="btn_scan_live"):
         scan_tmp = Path(tempfile.mkdtemp(prefix="zeroleak_scan_"))
@@ -829,10 +875,34 @@ with tab4:
         st.code(file_content, language=lang_hint)
 
 # ---------------------------------------------------------------------------
-# TAB 5: ARCHITECTURE & 7 GATES
+# TAB 5: HOW JUDGES RUN & ARCHITECTURE
 # ---------------------------------------------------------------------------
 with tab5:
-    st.markdown('<div class="zl-hdr">ZeroLeak Architecture & 7-Gate Validation Funnel</div>', unsafe_allow_html=True)
+    st.markdown('<div class="zl-hdr">How ZeroLeak Runs on Any Repo & How Judges Evaluate</div>', unsafe_allow_html=True)
+    e1, e2 = st.columns(2)
+    with e1:
+        st.markdown("#### 1. Inside This Deployed Web Runner")
+        st.markdown(
+            """
+- **Isolated Sandbox per Click:** Every button clones/copies the repository into a fresh temp worktree, runs `tree-sitter` AST + PageRank, runs `pytest`/`vitest`, executes `grade.py`, and cleans up cleanly.
+- **No Key Needed to Grade/Replay:** Tab 1A (`8-Stage Pipeline`), Tab 1B (`Any-Repo Scanner`), and Tab 3 (`6-Exploit Attack Lab`) all work immediately with zero secrets; Tab 1C uses our pre-configured server LLM key.
+"""
+        )
+    with e2:
+        st.markdown("#### 2. Running Locally via CLI / Harbor Docker")
+        st.code(
+            "# Verify any downloaded task folder with official Harbor CLI:\n"
+            "harbor lint <task-dir>\n"
+            "harbor run -p <task-dir> -a nop -k 1     # Must reward 0.0\n"
+            "harbor run -p <task-dir> -a oracle -k 1  # Must reward 1.0\n\n"
+            "# Or run ZeroLeak CLI on any new Python / TS repository:\n"
+            "python run.py run --repo pallets/markupsafe \\\n"
+            "  --repo-url https://github.com/pallets/markupsafe.git \\\n"
+            "  --language python --tasks 2 --backend openai",
+            language="bash",
+        )
+
+    st.markdown('<div class="zl-hdr">7-Gate Validation Funnel</div>', unsafe_allow_html=True)
     st.markdown(
         """
 | Gate | Stage | Hard Acceptance Requirement |
